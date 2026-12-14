@@ -552,6 +552,39 @@
       flex-shrink: 0;
       letter-spacing: 0.02em;
     }
+    .kpi-pill-btn {
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: filter 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .kpi-pill-btn:hover { filter: brightness(1.12); border-color: currentColor; }
+    .kpi-pill-btn:active { transform: scale(0.96); }
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .preset-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .preset-btn:hover { color: var(--text); border-color: var(--violet); }
+    .preset-btn.active {
+      background: var(--violet-soft);
+      border-color: var(--violet);
+      color: var(--violet);
+    }
     .pill-emerald { background: var(--emerald-soft); color: var(--emerald); }
     .pill-rose { background: var(--rose-soft); color: var(--rose); }
     .pill-blue { background: var(--blue-soft); color: var(--blue); }
@@ -1408,7 +1441,7 @@
           <div>
             <div class="kpi-label">
               <span>Meta p/ Investir</span>
-              <span class="kpi-pill pill-violet" id="kpiReserveBadge">20% da renda</span>
+              <button type="button" class="kpi-pill kpi-pill-btn pill-violet" id="kpiReserveBadge" onclick="openInvestModal()" title="Clique para alterar a porcentagem da sua meta">20% da renda</button>
             </div>
             <div class="kpi-value val-violet" id="kpiReserve">R$ 0,00</div>
           </div>
@@ -1665,6 +1698,37 @@
     </div>
   </div>
 
+  <!-- MODAL INVEST GOAL -->
+  <div class="modal-backdrop" id="investModal" role="dialog" aria-modal="true" aria-labelledby="investModalTitle">
+    <div class="modal" style="max-width:400px">
+      <div class="modal-header">
+        <h2 id="investModalTitle">Meta para investir</h2>
+        <button type="button" class="icon-btn" onclick="closeModal('investModal')" aria-label="Fechar">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="investForm">
+        <div class="field">
+          <label>Escolha um atalho ou digite sua porcentagem</label>
+          <div class="preset-pills" id="investPresets">
+            <button type="button" class="preset-btn" data-pct="10">10%</button>
+            <button type="button" class="preset-btn" data-pct="15">15%</button>
+            <button type="button" class="preset-btn" data-pct="20">20%</button>
+            <button type="button" class="preset-btn" data-pct="25">25%</button>
+            <button type="button" class="preset-btn" data-pct="30">30%</button>
+          </div>
+          <label for="investPctInput">Porcentagem das entradas (%)</label>
+          <input type="number" id="investPctInput" min="1" max="100" step="1" required />
+        </div>
+        <p class="confirm-msg" id="investPreview" style="font-size:0.8rem"></p>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal('investModal')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar meta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL CONFIRM -->
   <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
     <div class="modal" style="max-width:400px">
@@ -1727,11 +1791,17 @@
       return `${months[now.getMonth()]}/${now.getFullYear()}`;
     }
 
+    function getInvestPct() {
+      const p = Number(state && state.investPct);
+      return Number.isFinite(p) && p >= 1 && p <= 100 ? p : 20;
+    }
+
     function createFreshState() {
       const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "dark";
       const label = getCurrentMonthLabel();
       return {
         theme: savedTheme,
+        investPct: 20,
         currentMonth: "m_inicial",
         months: {
           m_inicial: {
@@ -2263,7 +2333,8 @@
       const sumNonEss = nonEssentials.reduce((a, b) => a + (Number(b.amount) || 0), 0);
       const sumExpense = sumEss + sumNonEss;
       const balance = sumIncome - sumExpense;
-      const investGoal = sumIncome * 0.20;
+      const investPct = getInvestPct();
+      const investGoal = sumIncome * (investPct / 100);
       const commitPct = sumIncome > 0 ? (sumExpense / sumIncome) * 100 : 0;
 
       // KPIs
@@ -2293,30 +2364,31 @@
       const invBadge = document.getElementById("kpiReserveBadge");
       const invSub = document.getElementById("kpiReserveSub");
       const invBar = document.getElementById("investBar");
+      const editPen = `<svg class="ico" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`;
       if (sumIncome <= 0) {
-        invBadge.textContent = "20% da renda";
-        invBadge.className = "kpi-pill pill-violet";
-        invSub.textContent = "Guarde 20% das entradas para começar a investir";
+        invBadge.innerHTML = `${investPct}% da renda ${editPen}`;
+        invBadge.className = "kpi-pill kpi-pill-btn pill-violet";
+        invSub.textContent = `Guarde ${investPct}% das entradas para começar a investir`;
         invBar.style.width = "0%";
         invBar.style.background = "var(--violet)";
       } else if (balance >= investGoal) {
-        invBadge.textContent = "Meta atingida";
-        invBadge.className = "kpi-pill pill-emerald";
-        invSub.textContent = "Sua sobra já cobre os 20% para investir!";
+        invBadge.innerHTML = `${investPct}% • Atingida ${editPen}`;
+        invBadge.className = "kpi-pill kpi-pill-btn pill-emerald";
+        invSub.textContent = `Sua sobra já cobre sua meta de ${investPct}%!`;
         invBar.style.width = "100%";
         invBar.style.background = "linear-gradient(90deg, #10b981, #34d399)";
       } else if (balance > 0) {
         const coveredPct = Math.round((balance / investGoal) * 100);
         const missing = investGoal - balance;
-        invBadge.textContent = "20% da renda";
-        invBadge.className = "kpi-pill pill-violet";
+        invBadge.innerHTML = `${investPct}% da renda ${editPen}`;
+        invBadge.className = "kpi-pill kpi-pill-btn pill-violet";
         invSub.textContent = `Sobra cobre ${coveredPct}% • faltam ${fmtBRL(missing)}`;
         invBar.style.width = `${Math.min(100, coveredPct)}%`;
         invBar.style.background = "linear-gradient(90deg, #8b5cf6, #a78bfa)";
       } else {
-        invBadge.textContent = "20% da renda";
-        invBadge.className = "kpi-pill pill-violet";
-        invSub.textContent = "Tente guardar 20% das entradas para investir";
+        invBadge.innerHTML = `${investPct}% da renda ${editPen}`;
+        invBadge.className = "kpi-pill kpi-pill-btn pill-violet";
+        invSub.textContent = `Tente guardar ${investPct}% das entradas para investir`;
         invBar.style.width = "0%";
         invBar.style.background = "var(--violet)";
       }
@@ -2643,8 +2715,61 @@
       showToast("Anotação adicionada");
     });
 
+    function updateInvestPreview(pctVal) {
+      const n = Number(pctVal);
+      const data = currentMonthData();
+      const sumIncome = data.items
+        .filter(x => x.type === "income")
+        .reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const preview = document.getElementById("investPreview");
+      document.querySelectorAll("#investPresets .preset-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.pct) === n);
+      });
+      if (!Number.isFinite(n) || n < 1 || n > 100) {
+        preview.textContent = "Informe um valor entre 1% e 100%.";
+        return;
+      }
+      if (sumIncome > 0) {
+        preview.textContent = `Com suas entradas atuais (${fmtBRL(sumIncome)}), sua meta será ${fmtBRL(sumIncome * (n / 100))}/mês.`;
+      } else {
+        preview.textContent = `Quando adicionar entradas, o card calculará ${n}% automaticamente.`;
+      }
+    }
+
+    function openInvestModal() {
+      const cur = getInvestPct();
+      const input = document.getElementById("investPctInput");
+      input.value = String(cur);
+      updateInvestPreview(cur);
+      document.getElementById("investModal").classList.add("open");
+      setTimeout(() => input.focus(), 60);
+    }
+
+    document.getElementById("investPresets").addEventListener("click", (e) => {
+      const btn = e.target.closest(".preset-btn");
+      if (!btn) return;
+      const input = document.getElementById("investPctInput");
+      input.value = btn.dataset.pct;
+      updateInvestPreview(btn.dataset.pct);
+    });
+
+    document.getElementById("investPctInput").addEventListener("input", (e) => {
+      updateInvestPreview(e.target.value);
+    });
+
+    document.getElementById("investForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = Math.round(Number(document.getElementById("investPctInput").value));
+      if (!Number.isFinite(val) || val < 1 || val > 100) return;
+      state.investPct = val;
+      saveState();
+      closeModal("investModal");
+      render();
+      showToast(`Meta de investimento atualizada para ${val}%`);
+    });
+
     // BACKDROP CLICK & ESC TO CLOSE MODALS
-    ["itemModal", "monthModal", "noteModal", "confirmModal"].forEach(id => {
+    ["itemModal", "monthModal", "noteModal", "investModal", "confirmModal"].forEach(id => {
       document.getElementById(id).addEventListener("click", (e) => {
         if (e.target.id === id) closeModal(id);
       });
@@ -2652,7 +2777,7 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        ["itemModal", "monthModal", "noteModal", "confirmModal"].forEach(closeModal);
+        ["itemModal", "monthModal", "noteModal", "investModal", "confirmModal"].forEach(closeModal);
         closeMoreMenu();
       }
     });
