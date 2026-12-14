@@ -955,7 +955,7 @@
       border: 1px solid var(--border);
     }
     .installment-toggle {
-      display: flex;
+      display: flex !important;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
@@ -965,6 +965,7 @@
       color: var(--text) !important;
       font-size: 0.84rem !important;
       font-weight: 600 !important;
+      width: 100%;
     }
     .installment-toggle-left {
       display: flex;
@@ -972,11 +973,13 @@
       gap: 8px;
     }
     .installment-toggle input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
+      width: 18px !important;
+      height: 18px !important;
+      flex-shrink: 0;
       accent-color: var(--blue);
       cursor: pointer;
       margin: 0;
+      padding: 0;
     }
     .installment-grid {
       display: grid;
@@ -986,6 +989,7 @@
       padding-top: 12px;
       border-top: 1px solid var(--divider);
     }
+    .installment-full { grid-column: 1 / -1; }
     .installment-grid label {
       font-size: 0.74rem;
       margin-bottom: 4px;
@@ -995,9 +999,24 @@
       font-variant-numeric: tabular-nums;
       font-weight: 600;
     }
+    .installment-calc-box {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--blue-soft);
+      border: 1px solid rgba(59, 130, 246, 0.22);
+      font-size: 0.76rem;
+      color: var(--text);
+    }
+    .installment-calc-box strong { color: var(--blue); font-variant-numeric: tabular-nums; }
     .installment-hint {
       grid-column: 1 / -1;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--muted);
       line-height: 1.35;
     }
@@ -1601,7 +1620,7 @@
         </div>
 
         <div class="field">
-          <label for="itemAmount">Valor — deixe vazio se ainda não souber</label>
+          <label for="itemAmount" id="itemAmountLabel">Valor — deixe vazio se ainda não souber</label>
           <div class="currency-input-wrap">
             <span class="currency-prefix">R$</span>
             <input type="text" id="itemAmount" inputmode="decimal" placeholder="0,00" />
@@ -1628,14 +1647,22 @@
               <input type="checkbox" id="itemInstallmentToggle" />
             </label>
             <div class="installment-grid hidden" id="installmentInputs">
+              <div class="installment-full">
+                <label for="itemPurchaseTotal">Valor total da compra (opcional — calcula a parcela)</label>
+                <div class="currency-input-wrap">
+                  <span class="currency-prefix">R$</span>
+                  <input type="text" id="itemPurchaseTotal" inputmode="decimal" placeholder="Ex.: 600,00" />
+                </div>
+              </div>
+              <div>
+                <label for="itemInstTotal">Total de parcelas</label>
+                <input type="number" id="itemInstTotal" min="1" max="360" placeholder="Ex.: 6" />
+              </div>
               <div>
                 <label for="itemInstRemaining">Parcelas que faltam</label>
                 <input type="number" id="itemInstRemaining" min="0" max="360" placeholder="Ex.: 4" />
               </div>
-              <div>
-                <label for="itemInstTotal">Total (opcional)</label>
-                <input type="number" id="itemInstTotal" min="1" max="360" placeholder="Ex.: 6" />
-              </div>
+              <div class="installment-calc-box hidden" id="installmentCalcBox"></div>
               <div class="installment-hint" id="installmentHint">
                 A cada pagamento marcado como pago, diminui 1 parcela automaticamente.
               </div>
@@ -2520,6 +2547,52 @@
       });
     }
 
+    function recalcInstallmentAmount(fromTotalInput = false) {
+      const toggle = document.getElementById("itemInstallmentToggle");
+      const calcBox = document.getElementById("installmentCalcBox");
+      if (!toggle.checked) {
+        calcBox.classList.add("hidden");
+        return;
+      }
+      const purchaseTotal = parseBRL(document.getElementById("itemPurchaseTotal").value);
+      const tot = parseInt(document.getElementById("itemInstTotal").value, 10);
+      const rem = parseInt(document.getElementById("itemInstRemaining").value, 10);
+      const divisor = (Number.isFinite(tot) && tot > 0) ? tot : ((Number.isFinite(rem) && rem > 0) ? rem : null);
+
+      if (purchaseTotal !== null && purchaseTotal > 0 && divisor) {
+        const perInstallment = Math.round((purchaseTotal / divisor) * 100) / 100;
+        document.getElementById("itemAmount").value = perInstallment.toFixed(2).replace(".", ",");
+        const remainingTotal = (Number.isFinite(rem) && rem >= 0) ? perInstallment * rem : null;
+        calcBox.innerHTML = `
+          <span>Parcela calculada: <strong>${divisor}× de ${fmtBRL(perInstallment)}</strong></span>
+          ${remainingTotal !== null ? `<span style="color:var(--muted)">Restam <strong>${fmtBRL(remainingTotal)}</strong></span>` : ""}
+        `;
+        calcBox.classList.remove("hidden");
+        return;
+      }
+
+      // Se não preencheu o valor total, mas já tem valor no campo principal e número de parcelas, oferece dividir em 1 clique
+      const mainVal = parseBRL(document.getElementById("itemAmount").value);
+      if (!fromTotalInput && mainVal !== null && mainVal > 0 && divisor && divisor > 1) {
+        const divided = Math.round((mainVal / divisor) * 100) / 100;
+        calcBox.innerHTML = `
+          <span>Se ${fmtBRL(mainVal)} for o total, fica <strong>${divisor}× de ${fmtBRL(divided)}</strong></span>
+          <button type="button" class="btn btn-sm" onclick="applySplitFromMainAmount()">Usar ${fmtBRL(divided)}/mês</button>
+        `;
+        calcBox.classList.remove("hidden");
+        return;
+      }
+
+      calcBox.classList.add("hidden");
+    }
+
+    function applySplitFromMainAmount() {
+      const mainVal = parseBRL(document.getElementById("itemAmount").value);
+      if (mainVal === null || mainVal <= 0) return;
+      document.getElementById("itemPurchaseTotal").value = mainVal.toFixed(2).replace(".", ",");
+      recalcInstallmentAmount(true);
+    }
+
     function syncInstallmentUI() {
       const type = document.getElementById("itemType").value;
       const isExpense = type !== "income";
@@ -2527,23 +2600,44 @@
       const toggle = document.getElementById("itemInstallmentToggle");
       const inputs = document.getElementById("installmentInputs");
       const remInput = document.getElementById("itemInstRemaining");
+      const amountLabel = document.getElementById("itemAmountLabel");
 
       field.classList.toggle("hidden", !isExpense);
       if (!isExpense) {
         toggle.checked = false;
         inputs.classList.add("hidden");
         remInput.required = false;
+        amountLabel.textContent = "Valor — deixe vazio se ainda não souber";
       } else {
         const active = toggle.checked;
         inputs.classList.toggle("hidden", !active);
         remInput.required = active;
+        amountLabel.textContent = active
+          ? "Valor da parcela mensal (R$)"
+          : "Valor — deixe vazio se ainda não souber";
       }
+      recalcInstallmentAmount(false);
     }
 
     document.getElementById("itemInstallmentToggle").addEventListener("change", () => {
       syncInstallmentUI();
       if (document.getElementById("itemInstallmentToggle").checked) {
-        setTimeout(() => document.getElementById("itemInstRemaining").focus(), 40);
+        setTimeout(() => document.getElementById("itemPurchaseTotal").focus(), 40);
+      }
+    });
+
+    document.getElementById("itemPurchaseTotal").addEventListener("input", () => recalcInstallmentAmount(true));
+    document.getElementById("itemInstTotal").addEventListener("input", (e) => {
+      const remEl = document.getElementById("itemInstRemaining");
+      if (!remEl.value.trim() && e.target.value.trim()) {
+        remEl.value = e.target.value;
+      }
+      recalcInstallmentAmount(true);
+    });
+    document.getElementById("itemInstRemaining").addEventListener("input", () => recalcInstallmentAmount(false));
+    document.getElementById("itemAmount").addEventListener("input", () => {
+      if (document.getElementById("itemInstallmentToggle").checked) {
+        recalcInstallmentAmount(false);
       }
     });
 
@@ -2568,6 +2662,7 @@
       const instToggle = document.getElementById("itemInstallmentToggle");
       const instRem = document.getElementById("itemInstRemaining");
       const instTot = document.getElementById("itemInstTotal");
+      const instPurchase = document.getElementById("itemPurchaseTotal");
 
       if (id) {
         const item = currentMonthData().items.find(x => x.id === id);
@@ -2583,6 +2678,7 @@
         instToggle.checked = hasInst;
         instRem.value = hasInst ? String(item.installmentsRemaining) : "";
         instTot.value = (hasInst && item.installmentsTotal) ? String(item.installmentsTotal) : "";
+        instPurchase.value = (hasInst && item.purchaseTotal) ? String(item.purchaseTotal).replace(".", ",") : "";
       } else {
         document.getElementById("modalTitle").textContent =
           type === "income" ? "Nova Entrada" :
@@ -2593,6 +2689,7 @@
         instToggle.checked = false;
         instRem.value = "";
         instTot.value = "";
+        instPurchase.value = "";
       }
       syncInstallmentUI();
       modal.classList.add("open");
@@ -2644,6 +2741,7 @@
       const instActive = isExpense && document.getElementById("itemInstallmentToggle").checked;
       const rawRem = document.getElementById("itemInstRemaining").value.trim();
       const rawTot = document.getElementById("itemInstTotal").value.trim();
+      const purchaseTotal = instActive ? parseBRL(document.getElementById("itemPurchaseTotal").value) : null;
       const installmentsRemaining = (instActive && rawRem !== "") ? Math.max(0, parseInt(rawRem, 10)) : null;
       const installmentsTotal = (instActive && rawTot !== "") ? Math.max(1, parseInt(rawTot, 10)) : null;
 
@@ -2658,6 +2756,7 @@
           item.status = status;
           item.installmentsRemaining = installmentsRemaining;
           item.installmentsTotal = installmentsTotal;
+          item.purchaseTotal = purchaseTotal;
           if (!instActive) item._decrementedOnPay = false;
         }
         showToast("Lançamento atualizado");
@@ -2670,6 +2769,7 @@
           status,
           installmentsRemaining,
           installmentsTotal,
+          purchaseTotal,
           _decrementedOnPay: false
         });
         showToast("Lançamento adicionado");
