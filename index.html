@@ -3,10 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Controle Financeiro — Lucas</title>
+  <title>Controle Financeiro</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
   <style>
     :root {
       --bg: #090e1a;
@@ -99,6 +101,7 @@
       font-feature-settings: "cv02", "cv03", "cv04";
     }
 
+    .hidden { display: none !important; }
     .tabular { font-variant-numeric: tabular-nums; }
 
     svg.ico {
@@ -113,6 +116,193 @@
     }
     svg.ico-sm { width: 14px; height: 14px; }
     svg.ico-lg { width: 18px; height: 18px; }
+
+    select, button, input, textarea {
+      font-family: inherit;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+      border-color: var(--blue) !important;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .btn-primary:hover { filter: brightness(1.08); background: linear-gradient(135deg, #10b981, #059669); border-color: transparent; }
+
+    .btn-danger-solid {
+      background: var(--rose);
+      border-color: transparent;
+      color: #fff;
+    }
+    .btn-danger-solid:hover { filter: brightness(1.08); background: var(--rose); }
+
+    .btn-full { width: 100%; padding: 11px 16px; font-size: 0.9rem; }
+    .btn-sm { padding: 6px 11px; font-size: 0.79rem; border-radius: var(--radius-xs); }
+    .btn-icon { width: 36px; height: 36px; padding: 0; }
+
+    /* AUTH SCREEN */
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      position: relative;
+    }
+    .auth-theme-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 26px;
+      box-shadow: var(--shadow-lg), var(--inner-highlight);
+    }
+    .auth-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .auth-brand .brand-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      font-size: 20px;
+    }
+    .auth-brand h1 {
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+    .auth-brand p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      max-width: 310px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .auth-tab {
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .auth-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .auth-alert {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      line-height: 1.4;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .auth-alert.show { display: block; }
+    .auth-alert.error {
+      background: var(--rose-soft);
+      border: 1px solid rgba(244, 63, 94, 0.28);
+      color: var(--rose);
+    }
+    .auth-alert.success {
+      background: var(--emerald-soft);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      color: var(--emerald);
+    }
+    .auth-alert.warn {
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      color: var(--amber);
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .password-wrap input { padding-right: 40px; }
+    .password-toggle {
+      position: absolute;
+      right: 6px;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .password-toggle:hover { color: var(--text); background: var(--surface-hover); }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0 14px;
+      color: var(--subtle);
+      font-size: 0.75rem;
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--divider);
+    }
 
     /* STICKY GLASS TOPBAR */
     .topbar-wrap {
@@ -192,72 +382,16 @@
       transition: all 0.15s ease;
       white-space: nowrap;
     }
-    .sync-pill:hover {
-      border-color: var(--border-strong);
-      color: var(--text);
-    }
+    .sync-pill:hover { border-color: var(--border-strong); color: var(--text); }
     .sync-pill.synced { color: var(--emerald); background: var(--emerald-soft); border-color: rgba(16, 185, 129, 0.22); }
     .sync-pill.saving { color: var(--amber); background: var(--amber-soft); border-color: rgba(245, 158, 11, 0.24); }
+    .sync-pill.error { color: var(--rose); background: var(--rose-soft); border-color: rgba(244, 63, 94, 0.24); }
     .sync-dot {
       width: 6px;
       height: 6px;
       border-radius: 50%;
       background: currentColor;
     }
-
-    select, button, input, textarea {
-      font-family: inherit;
-      font-size: 0.86rem;
-      color: var(--text);
-    }
-
-    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-      outline: none;
-      box-shadow: var(--focus-ring);
-      border-color: var(--blue) !important;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 13px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      cursor: pointer;
-      font-weight: 600;
-      white-space: nowrap;
-      transition: all 0.15s ease;
-    }
-    .btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
-    .btn:active { transform: scale(0.98); }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #10b981, #059669);
-      border-color: transparent;
-      color: #fff;
-      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-    }
-    .btn-primary:hover { filter: brightness(1.08); background: linear-gradient(135deg, #10b981, #059669); border-color: transparent; }
-
-    .btn-danger-solid {
-      background: var(--rose);
-      border-color: transparent;
-      color: #fff;
-    }
-    .btn-danger-solid:hover { filter: brightness(1.08); background: var(--rose); }
-
-    .btn-ghost {
-      background: transparent;
-      border-color: transparent;
-    }
-    .btn-ghost:hover { background: var(--surface-hover); border-color: transparent; }
-
-    .btn-sm { padding: 6px 11px; font-size: 0.79rem; border-radius: var(--radius-xs); }
-    .btn-icon { width: 36px; height: 36px; padding: 0; }
 
     .select-wrap {
       position: relative;
@@ -286,7 +420,7 @@
       position: absolute;
       top: calc(100% + 8px);
       right: 0;
-      min-width: 220px;
+      min-width: 235px;
       background: var(--surface);
       border: 1px solid var(--border-strong);
       border-radius: 12px;
@@ -298,6 +432,26 @@
       z-index: 80;
     }
     .dropdown-menu.open { display: flex; animation: fadeSlide 0.14s ease; }
+    .dropdown-user {
+      padding: 8px 10px 10px;
+      border-bottom: 1px solid var(--divider);
+      margin-bottom: 4px;
+    }
+    .dropdown-user-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dropdown-user-email {
+      font-size: 0.74rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .dropdown-item {
       display: flex;
       align-items: center;
@@ -333,35 +487,6 @@
       max-width: 1280px;
       margin: 0 auto;
       padding: 20px 20px 64px;
-    }
-
-    /* DISMISSIBLE INFO BANNER */
-    .source-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 14px;
-      margin-bottom: 18px;
-      border-radius: 12px;
-      background: var(--blue-soft);
-      border: 1px solid rgba(59, 130, 246, 0.22);
-      font-size: 0.8rem;
-      color: var(--text);
-    }
-    .source-banner.hidden { display: none; }
-    .source-banner-body {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      line-height: 1.4;
-    }
-    .source-banner strong { color: var(--blue); }
-    .source-banner code {
-      font-size: 0.76rem;
-      padding: 1px 5px;
-      border-radius: 5px;
-      background: rgba(59, 130, 246, 0.14);
     }
 
     /* KPI GRID */
@@ -618,11 +743,7 @@
       flex-shrink: 0;
       font-variant-numeric: tabular-nums;
     }
-    .rank-pct {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--subtle);
-    }
+    .rank-pct { font-size: 0.72rem; font-weight: 600; color: var(--subtle); }
     .rank-val { font-weight: 700; }
     .rank-bar-bg {
       height: 7px;
@@ -722,7 +843,7 @@
       gap: 14px;
     }
 
-    /* CLEAN ROW LISTS (NO CARDS INSIDE CARDS) */
+    /* CLEAN ROW LISTS */
     .item-list {
       display: flex;
       flex-direction: column;
@@ -878,7 +999,7 @@
     }
     .note-item .icon-btn { width: 26px; height: 26px; flex-shrink: 0; }
 
-    /* MODALS */
+    /* MODALS & FORMS */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -951,7 +1072,7 @@
       font-weight: 600;
     }
 
-    /* SEGMENTED CONTROLS IN MODAL */
+    /* SEGMENTED CONTROLS */
     .segmented {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -1068,247 +1189,293 @@
   </style>
 </head>
 <body>
-  <!-- STICKY TOP BAR -->
-  <div class="topbar-wrap">
-    <header class="topbar">
-      <div class="brand">
+  <!-- AUTH SCREEN -->
+  <section class="auth-screen hidden" id="authScreen">
+    <button class="btn btn-icon auth-theme-btn" id="btnAuthTheme" title="Alternar tema claro/escuro" aria-label="Alternar tema"></button>
+
+    <div class="auth-card">
+      <div class="auth-brand">
         <div class="brand-icon">R$</div>
-        <div class="brand-text">
-          <h1>Controle Financeiro — Lucas</h1>
-          <p>Entradas, Essenciais, Não Essenciais &amp; Reserva</p>
-        </div>
+        <h1>Controle Financeiro</h1>
+        <p>Sua conta individual na nuvem para organizar entradas, gastos e reserva de emergência.</p>
       </div>
 
-      <div class="actions">
-        <button class="sync-pill" id="syncBadge" title="Status de armazenamento e informações da planilha">
-          <span class="sync-dot"></span>
-          <span class="sync-label" id="syncLabel">Local</span>
-        </button>
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" id="tabLogin" role="tab" aria-selected="true">Entrar</button>
+        <button type="button" class="auth-tab" id="tabSignup" role="tab" aria-selected="false">Criar conta</button>
+      </div>
 
-        <div class="select-wrap">
-          <select id="monthSelect" class="select-month" title="Selecionar mês"></select>
+      <div class="auth-alert" id="authAlert"></div>
+
+      <form id="authForm">
+        <div class="field hidden" id="authNameField">
+          <label for="authName">Seu nome</label>
+          <input type="text" id="authName" placeholder="Ex.: Lucas, Ana, Pedro..." autocomplete="name" />
         </div>
 
-        <button class="btn btn-primary" id="btnNewMonth" title="Duplicar mês atual para um novo mês">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-          <span>Novo Mês</span>
-        </button>
+        <div class="field">
+          <label for="authEmail">E-mail</label>
+          <input type="email" id="authEmail" placeholder="voce@email.com" autocomplete="email" required />
+        </div>
 
-        <button class="btn btn-icon" id="btnTheme" title="Alternar tema claro/escuro" aria-label="Alternar tema"></button>
-
-        <div class="menu-wrap">
-          <button class="btn btn-icon" id="btnMoreMenu" title="Mais opções" aria-label="Mais opções" aria-expanded="false">
-            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
-          </button>
-          <div class="dropdown-menu" id="moreMenu" role="menu">
-            <button class="dropdown-item" id="btnExport" role="menuitem">
-              <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>Baixar Backup (JSON)</span>
-            </button>
-            <button class="dropdown-item" id="btnImport" role="menuitem">
-              <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              <span>Importar Backup</span>
-            </button>
-            <button class="dropdown-item" id="btnToggleBanner" role="menuitem">
-              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-              <span>Info da Planilha Original</span>
-            </button>
-            <div class="dropdown-divider"></div>
-            <button class="dropdown-item danger" id="btnReset" role="menuitem">
-              <svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-              <span>Restaurar original</span>
-            </button>
+        <div class="field">
+          <label for="authPassword">Senha</label>
+          <div class="password-wrap">
+            <input type="password" id="authPassword" placeholder="Mínimo 6 caracteres" autocomplete="current-password" minlength="6" required />
+            <button type="button" class="password-toggle" id="btnTogglePwd" title="Mostrar/ocultar senha" aria-label="Mostrar ou ocultar senha"></button>
           </div>
-          <input type="file" id="importFile" accept=".json" style="display:none" />
         </div>
-      </div>
-    </header>
-  </div>
 
-  <div class="container">
-    <!-- DISMISSIBLE INFO BANNER -->
-    <div class="source-banner" id="sourceBanner">
-      <div class="source-banner-body">
-        <svg class="ico" style="color:var(--blue)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-        <div>
-          <strong>Original preservada:</strong> valores importados de <em>Lucas - Planilha Financeira.xlsx</em> com a fórmula da Reserva corrigida para <strong>6× Gastos Essenciais</strong>.
-        </div>
-      </div>
-      <button class="icon-btn" id="btnDismissBanner" title="Fechar aviso" aria-label="Fechar aviso">
-        <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <button type="submit" class="btn btn-primary btn-full" id="authSubmitBtn">Entrar</button>
+      </form>
+
+      <div class="auth-divider">ou</div>
+
+      <button type="button" class="btn btn-full" id="btnGuestMode">
+        Continuar sem conta (salvar só neste navegador)
       </button>
     </div>
+  </section>
 
-    <!-- KPI CARDS -->
-    <section class="kpi-grid">
-      <div class="kpi-card kpi-income">
-        <div>
-          <div class="kpi-label">
-            <span>Total de Entradas</span>
-            <span class="kpi-pill pill-emerald" id="kpiIncomeCount">0 itens</span>
-          </div>
-          <div class="kpi-value val-emerald" id="kpiIncome">R$ 0,00</div>
-        </div>
-        <div class="kpi-sub">Tudo que entrou no mês</div>
-      </div>
-
-      <div class="kpi-card kpi-expense">
-        <div>
-          <div class="kpi-label">
-            <span>Total de Despesas</span>
-            <span class="kpi-pill pill-rose" id="kpiCommitPct">0%</span>
-          </div>
-          <div class="kpi-value val-rose" id="kpiExpense">R$ 0,00</div>
-        </div>
-        <div>
-          <div class="kpi-split" id="kpiExpenseSplit">
-            <span>Essenciais <strong>R$ 0,00</strong></span>
-            <span>Não Ess. <strong>R$ 0,00</strong></span>
-          </div>
-          <div class="progress-wrap">
-            <div class="progress-fill" id="commitBar" style="width:0%; background: var(--rose);"></div>
+  <!-- MAIN APP SCREEN -->
+  <div id="appScreen" class="hidden">
+    <!-- STICKY TOP BAR -->
+    <div class="topbar-wrap">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-icon">R$</div>
+          <div class="brand-text">
+            <h1 id="brandTitle">Controle Financeiro</h1>
+            <p>Entradas, Essenciais, Não Essenciais &amp; Reserva</p>
           </div>
         </div>
-      </div>
 
-      <div class="kpi-card kpi-balance">
-        <div>
-          <div class="kpi-label">
-            <span>Sobra do Mês</span>
-            <span class="kpi-pill pill-blue" id="kpiBalanceBadge">Positivo</span>
+        <div class="actions">
+          <button class="sync-pill" id="syncBadge" title="Status de sincronização">
+            <span class="sync-dot"></span>
+            <span class="sync-label" id="syncLabel">Local</span>
+          </button>
+
+          <div class="select-wrap">
+            <select id="monthSelect" class="select-month" title="Selecionar mês"></select>
           </div>
-          <div class="kpi-value val-blue" id="kpiBalance">R$ 0,00</div>
-        </div>
-        <div class="kpi-sub">Entradas menos todas as saídas</div>
-      </div>
 
-      <div class="kpi-card kpi-reserve">
-        <div>
-          <div class="kpi-label">
-            <span>Reserva Ideal (6×)</span>
-            <span class="kpi-pill pill-violet">Essenciais</span>
+          <button class="btn btn-primary" id="btnNewMonth" title="Duplicar mês atual para um novo mês">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Novo Mês</span>
+          </button>
+
+          <button class="btn btn-icon" id="btnTheme" title="Alternar tema claro/escuro" aria-label="Alternar tema"></button>
+
+          <div class="menu-wrap">
+            <button class="btn btn-icon" id="btnMoreMenu" title="Mais opções" aria-label="Mais opções" aria-expanded="false">
+              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+            </button>
+            <div class="dropdown-menu" id="moreMenu" role="menu">
+              <div class="dropdown-user">
+                <div class="dropdown-user-name" id="menuUserName">Modo local</div>
+                <div class="dropdown-user-email" id="menuUserEmail">Dados salvos neste navegador</div>
+              </div>
+              <button class="dropdown-item" id="btnExport" role="menuitem">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Baixar Backup (JSON)</span>
+              </button>
+              <button class="dropdown-item" id="btnImport" role="menuitem">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Importar Backup</span>
+              </button>
+              <button class="dropdown-item" id="btnClearMonth" role="menuitem">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                <span>Limpar mês atual</span>
+              </button>
+              <div class="dropdown-divider"></div>
+              <button class="dropdown-item hidden" id="btnOpenAuthFromMenu" role="menuitem">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                <span>Entrar / Criar conta</span>
+              </button>
+              <button class="dropdown-item danger hidden" id="btnLogout" role="menuitem">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <span>Sair da conta</span>
+              </button>
+            </div>
+            <input type="file" id="importFile" accept=".json" style="display:none" />
           </div>
-          <div class="kpi-value val-violet" id="kpiReserve">R$ 0,00</div>
         </div>
-        <div class="kpi-sub">Meta de 6 meses de gastos essenciais</div>
-      </div>
-    </section>
-
-    <!-- ANALYTICS RIGHT BELOW KPIS -->
-    <section class="analytics-grid">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title"><span class="dot" style="background: var(--blue)"></span> Distribuição da Renda</div>
-        </div>
-        <div class="donut-layout" id="donutContainer"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title"><span class="dot" style="background: var(--rose)"></span> Maiores Gastos do Mês</div>
-          <span class="count-badge" id="rankSubtitle">Top despesas</span>
-        </div>
-        <div class="rank-list" id="rankList"></div>
-      </div>
-    </section>
-
-    <!-- FILTER BAR -->
-    <div class="filter-bar">
-      <div class="search-wrap">
-        <svg class="ico ico-sm search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" id="searchInput" class="search-input" placeholder="Buscar por descrição (Nubank, Faculdade, Salário)..." />
-        <button type="button" class="search-clear" id="searchClear" title="Limpar busca" aria-label="Limpar busca">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-      <div class="filter-chips" id="statusFilters">
-        <button class="chip active" data-filter="all">Todos</button>
-        <button class="chip" data-filter="pending">Pendentes</button>
-        <button class="chip" data-filter="paid">Pagos</button>
-        <button class="chip" data-filter="open">Sem valor</button>
-      </div>
+      </header>
     </div>
 
-    <!-- MAIN GRID -->
-    <section class="main-grid">
-      <!-- LEFT COLUMN: ENTRADAS + ANOTAÇÕES -->
-      <div class="stack">
+    <div class="container">
+      <!-- KPI CARDS -->
+      <section class="kpi-grid">
+        <div class="kpi-card kpi-income">
+          <div>
+            <div class="kpi-label">
+              <span>Total de Entradas</span>
+              <span class="kpi-pill pill-emerald" id="kpiIncomeCount">0 itens</span>
+            </div>
+            <div class="kpi-value val-emerald" id="kpiIncome">R$ 0,00</div>
+          </div>
+          <div class="kpi-sub">Tudo que entrou no mês</div>
+        </div>
+
+        <div class="kpi-card kpi-expense">
+          <div>
+            <div class="kpi-label">
+              <span>Total de Despesas</span>
+              <span class="kpi-pill pill-rose" id="kpiCommitPct">0%</span>
+            </div>
+            <div class="kpi-value val-rose" id="kpiExpense">R$ 0,00</div>
+          </div>
+          <div>
+            <div class="kpi-split" id="kpiExpenseSplit">
+              <span>Essenciais <strong>R$ 0,00</strong></span>
+              <span>Não Ess. <strong>R$ 0,00</strong></span>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-fill" id="commitBar" style="width:0%; background: var(--rose);"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-balance">
+          <div>
+            <div class="kpi-label">
+              <span>Sobra do Mês</span>
+              <span class="kpi-pill pill-blue" id="kpiBalanceBadge">Positivo</span>
+            </div>
+            <div class="kpi-value val-blue" id="kpiBalance">R$ 0,00</div>
+          </div>
+          <div class="kpi-sub">Entradas menos todas as saídas</div>
+        </div>
+
+        <div class="kpi-card kpi-reserve">
+          <div>
+            <div class="kpi-label">
+              <span>Reserva Ideal (6×)</span>
+              <span class="kpi-pill pill-violet">Essenciais</span>
+            </div>
+            <div class="kpi-value val-violet" id="kpiReserve">R$ 0,00</div>
+          </div>
+          <div class="kpi-sub">Meta de 6 meses de gastos essenciais</div>
+        </div>
+      </section>
+
+      <!-- ANALYTICS RIGHT BELOW KPIS -->
+      <section class="analytics-grid">
         <div class="card">
           <div class="card-header">
-            <div class="card-title">
-              <span class="dot" style="background: var(--emerald)"></span>
-              <span>Entradas do Mês</span>
-              <span class="count-badge" id="incomeCountBadge">0</span>
-            </div>
-            <button class="btn btn-sm btn-primary" onclick="openItemModal('income')">
-              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-              <span>Entrada</span>
-            </button>
+            <div class="card-title"><span class="dot" style="background: var(--blue)"></span> Distribuição da Renda</div>
           </div>
-          <div class="item-list" id="incomeList"></div>
-          <div class="section-total">
-            <span>TOTAL DE ENTRADAS</span>
-            <span class="section-total-val val-emerald" id="totalIncome">R$ 0,00</span>
-          </div>
+          <div class="donut-layout" id="donutContainer"></div>
         </div>
 
         <div class="card">
           <div class="card-header">
-            <div class="card-title">
-              <span class="dot" style="background: var(--amber)"></span>
-              <span>Anotações &amp; Lembretes</span>
-              <span class="count-badge" id="notesCountBadge">0</span>
-            </div>
-            <button class="btn btn-sm" onclick="openNoteModal()">
-              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-              <span>Nota</span>
-            </button>
+            <div class="card-title"><span class="dot" style="background: var(--rose)"></span> Maiores Gastos do Mês</div>
+            <span class="count-badge" id="rankSubtitle">Top despesas</span>
           </div>
-          <div class="notes-list" id="notesList"></div>
+          <div class="rank-list" id="rankList"></div>
+        </div>
+      </section>
+
+      <!-- FILTER BAR -->
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <svg class="ico ico-sm search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="Buscar por descrição (Nubank, Faculdade, Salário)..." />
+          <button type="button" class="search-clear" id="searchClear" title="Limpar busca" aria-label="Limpar busca">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="filter-chips" id="statusFilters">
+          <button class="chip active" data-filter="all">Todos</button>
+          <button class="chip" data-filter="pending">Pendentes</button>
+          <button class="chip" data-filter="paid">Pagos</button>
+          <button class="chip" data-filter="open">Sem valor</button>
         </div>
       </div>
 
-      <!-- RIGHT COLUMN: ESSENCIAIS + NÃO ESSENCIAIS -->
-      <div class="stack">
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">
-              <span class="dot" style="background: var(--rose)"></span>
-              <span>Gastos Essenciais</span>
-              <span class="count-badge" id="essentialCountBadge">0</span>
+      <!-- MAIN GRID -->
+      <section class="main-grid">
+        <!-- LEFT COLUMN: ENTRADAS + ANOTAÇÕES -->
+        <div class="stack">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span class="dot" style="background: var(--emerald)"></span>
+                <span>Entradas do Mês</span>
+                <span class="count-badge" id="incomeCountBadge">0</span>
+              </div>
+              <button class="btn btn-sm btn-primary" onclick="openItemModal('income')">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Entrada</span>
+              </button>
             </div>
-            <button class="btn btn-sm" onclick="openItemModal('essential')">
-              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-              <span>Essencial</span>
-            </button>
+            <div class="item-list" id="incomeList"></div>
+            <div class="section-total">
+              <span>TOTAL DE ENTRADAS</span>
+              <span class="section-total-val val-emerald" id="totalIncome">R$ 0,00</span>
+            </div>
           </div>
-          <div class="item-list" id="essentialList"></div>
-          <div class="section-total">
-            <span>TOTAL ESSENCIAIS</span>
-            <span class="section-total-val val-rose" id="totalEssential">R$ 0,00</span>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span class="dot" style="background: var(--amber)"></span>
+                <span>Anotações &amp; Lembretes</span>
+                <span class="count-badge" id="notesCountBadge">0</span>
+              </div>
+              <button class="btn btn-sm" onclick="openNoteModal()">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Nota</span>
+              </button>
+            </div>
+            <div class="notes-list" id="notesList"></div>
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">
-              <span class="dot" style="background: var(--amber)"></span>
-              <span>Gastos Não Essenciais</span>
-              <span class="count-badge" id="nonEssentialCountBadge">0</span>
+        <!-- RIGHT COLUMN: ESSENCIAIS + NÃO ESSENCIAIS -->
+        <div class="stack">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span class="dot" style="background: var(--rose)"></span>
+                <span>Gastos Essenciais</span>
+                <span class="count-badge" id="essentialCountBadge">0</span>
+              </div>
+              <button class="btn btn-sm" onclick="openItemModal('essential')">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Essencial</span>
+              </button>
             </div>
-            <button class="btn btn-sm" onclick="openItemModal('nonessential')">
-              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-              <span>Não Essencial</span>
-            </button>
+            <div class="item-list" id="essentialList"></div>
+            <div class="section-total">
+              <span>TOTAL ESSENCIAIS</span>
+              <span class="section-total-val val-rose" id="totalEssential">R$ 0,00</span>
+            </div>
           </div>
-          <div class="item-list" id="nonEssentialList"></div>
-          <div class="section-total">
-            <span>TOTAL NÃO ESSENCIAIS</span>
-            <span class="section-total-val val-amber" id="totalNonEssential">R$ 0,00</span>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span class="dot" style="background: var(--amber)"></span>
+                <span>Gastos Não Essenciais</span>
+                <span class="count-badge" id="nonEssentialCountBadge">0</span>
+              </div>
+              <button class="btn btn-sm" onclick="openItemModal('nonessential')">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Não Essencial</span>
+              </button>
+            </div>
+            <div class="item-list" id="nonEssentialList"></div>
+            <div class="section-total">
+              <span>TOTAL NÃO ESSENCIAIS</span>
+              <span class="section-total-val val-amber" id="totalNonEssential">R$ 0,00</span>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   </div>
 
   <!-- MODAL ADD/EDIT ITEM -->
@@ -1432,13 +1599,14 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "lucas_financeiro_v2";
-    const BANNER_KEY = "lucas_financeiro_banner_dismissed";
+    const GUEST_STORAGE_KEY = "controle_financeiro_guest_v3";
+    const THEME_STORAGE_KEY = "controle_financeiro_theme";
 
-    // Inline Lucide-style SVG icons
     const ICONS = {
       sun: `<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
       moon: `<svg class="ico" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+      eye: `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
+      eyeOff: `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>`,
       check: `<svg class="ico ico-sm" style="stroke-width:2.6" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`,
       swap: `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>`,
       edit: `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`,
@@ -1446,63 +1614,62 @@
       close: `<svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
     };
 
-    // DADOS 100% FIÉIS À PLANILHA ORIGINAL (Lucas - Planilha Financeira.xlsx)
-    function getInitialData() {
-      return {
-        theme: "dark",
-        currentMonth: "original",
-        months: {
-          original: {
-            label: "Planilha Original (Dez/2026)",
-            items: [
-              // ENTRADAS (exatas)
-              { id: "e1", type: "income", desc: "SALARIO (05/01) 730", amount: 466.21, status: "paid" },
-              { id: "e2", type: "income", desc: "decimo + ferias", amount: 847.00, status: "paid" },
-              { id: "e3", type: "income", desc: "Ox sábado e domingo", amount: 150.00, status: "paid" },
-              { id: "e4", type: "income", desc: "OX aniversário", amount: 100.00, status: "paid" },
+    // Inicialização do cliente Supabase a partir de config.js
+    const cfg = window.APP_CONFIG || {};
+    const isSupabaseConfigured =
+      typeof cfg.SUPABASE_URL === "string" &&
+      cfg.SUPABASE_URL.startsWith("https://") &&
+      typeof cfg.SUPABASE_ANON_KEY === "string" &&
+      cfg.SUPABASE_ANON_KEY.length > 20 &&
+      !cfg.SUPABASE_ANON_KEY.includes("COLE_SUA");
 
-              // ESSENCIAIS (exatos)
-              { id: "s1", type: "essential", desc: "CARTÃO DE CRÉDITO NUBANK", amount: 501.00, status: "card" },
-              { id: "s2", type: "essential", desc: "CARTÃO DE CRÉDITO SANTANDER", amount: null, status: "open" },
-              { id: "s3", type: "essential", desc: "FACULDADE (617)", amount: 267.00, status: "pending" },
-              { id: "s4", type: "essential", desc: "INTERNET E INTERNET CELULAR (n apguei)", amount: 50.00, status: "pending" },
-              { id: "s5", type: "essential", desc: "ALUGUEL", amount: 50.00, status: "pending" },
-              { id: "s6", type: "essential", desc: "AGUA E ENERGIA MEDIA", amount: 100.00, status: "pending" },
-              { id: "s7", type: "essential", desc: "Ourocard", amount: 200.00, status: "card" },
-              { id: "s8", type: "essential", desc: "RACHA DA MISERICORDIA", amount: null, status: "open" },
-              { id: "s9", type: "essential", desc: "MONITOR", amount: 84.00, status: "pending" },
-              { id: "s10", type: "essential", desc: "MESA NO CARTÃO DE DIDA 3 DE 6", amount: 54.00, status: "card" },
-              { id: "s11", type: "essential", desc: "VALERIO", amount: null, status: "open" }
-            ],
-            notes: [
-              { id: "n1", text: "200$ GEORGIO PAGAR QUANDO PUDER" },
-              { id: "n2", text: "2600 de QA JR" },
-              { id: "n3", text: "2000 de divida mensal" },
-              { id: "n4", text: "sobra 600 + 400 de VR" },
-              { id: "n5", text: "MINHA VIDA VAI MUDAR (tomara, tenho mt medo)" },
-              { id: "n6", text: "OBRIGADO MEU SENHOR JESUS CRISTO" }
-            ]
+    const sb = (isSupabaseConfigured && window.supabase)
+      ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
+      : null;
+
+    let currentUser = null;
+    let authMode = "login"; // "login" | "signup"
+    let state = null;
+    let activeFilter = "all";
+    let searchQuery = "";
+    let saveTimer = null;
+    let pendingConfirmAction = null;
+
+    function getCurrentMonthLabel() {
+      const months = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+      const now = new Date();
+      return `${months[now.getMonth()]}/${now.getFullYear()}`;
+    }
+
+    function createFreshState() {
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "dark";
+      const label = getCurrentMonthLabel();
+      return {
+        theme: savedTheme,
+        currentMonth: "m_inicial",
+        months: {
+          m_inicial: {
+            label,
+            items: [],
+            notes: []
           }
         }
       };
     }
 
-    let state = loadState();
-    let activeFilter = "all";
-    let searchQuery = "";
-    let cloudAvailable = false;
-    let saveTimer = null;
-    let pendingConfirmAction = null;
+    function storageKeyForSession() {
+      return currentUser ? `controle_financeiro_user_${currentUser.id}` : GUEST_STORAGE_KEY;
+    }
 
-    function loadState() {
+    function loadLocalState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(storageKeyForSession());
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.months && parsed.currentMonth) return parsed;
         }
       } catch (e) {}
-      return getInitialData();
+      return createFreshState();
     }
 
     function setSyncStatus(mode, label) {
@@ -1513,48 +1680,239 @@
     }
 
     function saveState() {
+      if (!state) return;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(storageKeyForSession(), JSON.stringify(state));
+        localStorage.setItem(THEME_STORAGE_KEY, state.theme || "dark");
       } catch (e) {}
-      if (cloudAvailable) {
+
+      if (sb && currentUser) {
         setSyncStatus("saving", "Salvando...");
         clearTimeout(saveTimer);
         saveTimer = setTimeout(async () => {
           try {
-            const res = await fetch("/api/state", {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(state)
-            });
-            if (res.ok) {
-              setSyncStatus("synced", "Sincronizado");
-            } else {
-              setSyncStatus("", "Local");
-            }
-          } catch (e) {
-            setSyncStatus("", "Local");
+            const { error } = await sb
+              .from("finance_states")
+              .upsert(
+                {
+                  user_id: currentUser.id,
+                  state,
+                  updated_at: new Date().toISOString()
+                },
+                { onConflict: "user_id" }
+              );
+            if (error) throw error;
+            setSyncStatus("synced", "Sincronizado");
+          } catch (err) {
+            console.error("Supabase save error:", err);
+            setSyncStatus("error", "Erro ao salvar");
           }
-        }, 350);
+        }, 450);
+      } else {
+        setSyncStatus("", "Local");
       }
     }
 
-    async function hydrateFromCloud() {
-      try {
-        const res = await fetch("/api/state", { cache: "no-store" });
-        if (!res.ok) return;
-        const data = await res.json();
-        cloudAvailable = true;
-        if (data && data.months && data.currentMonth) {
-          state = data;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          render();
+    async function loadCloudStateForUser(user) {
+      currentUser = user;
+      state = loadLocalState();
+      setSyncStatus("saving", "Carregando...");
+      showAppScreen();
+
+      if (sb) {
+        try {
+          const { data, error } = await sb
+            .from("finance_states")
+            .select("state")
+            .eq("user_id", user.id)
+            .maybeSingle();
+
+          if (error) throw error;
+
+          if (data && data.state && data.state.months && data.state.currentMonth) {
+            state = data.state;
+            localStorage.setItem(storageKeyForSession(), JSON.stringify(state));
+          } else {
+            // Primeiro acesso deste usuário: cria registro inicial limpo na nuvem
+            state = createFreshState();
+            await sb.from("finance_states").upsert(
+              { user_id: user.id, state, updated_at: new Date().toISOString() },
+              { onConflict: "user_id" }
+            );
+          }
+          setSyncStatus("synced", "Sincronizado");
+        } catch (err) {
+          console.error("Supabase load error:", err);
+          setSyncStatus("error", "Offline (local)");
+          showToast("Não foi possível sincronizar agora — usando cópia local.");
         }
-        setSyncStatus("synced", "Sincronizado");
-      } catch (e) {
-        // Offline / static mode — stays on localStorage seamlessly
+      }
+      render();
+    }
+
+    function enterGuestMode() {
+      currentUser = null;
+      state = loadLocalState();
+      setSyncStatus("", "Local");
+      showAppScreen();
+      render();
+    }
+
+    function showAuthScreen(message = null, type = "warn") {
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
+      applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || "dark");
+      if (message) {
+        showAuthAlert(message, type);
+      } else if (!isSupabaseConfigured) {
+        showAuthAlert(
+          "Supabase ainda não configurado em config.js. Cole sua SUPABASE_URL e SUPABASE_ANON_KEY para ativar contas na nuvem, ou teste agora no modo local abaixo.",
+          "warn"
+        );
+      } else {
+        clearAuthAlert();
       }
     }
 
+    function showAppScreen() {
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+      updateUserChrome();
+    }
+
+    function getUserDisplayName() {
+      if (!currentUser) return "";
+      const metaName = currentUser.user_metadata && currentUser.user_metadata.name;
+      if (metaName && String(metaName).trim()) return String(metaName).trim();
+      return (currentUser.email || "").split("@")[0];
+    }
+
+    function updateUserChrome() {
+      const name = getUserDisplayName();
+      const title = name ? `Controle Financeiro — ${name}` : "Controle Financeiro";
+      document.getElementById("brandTitle").textContent = title;
+      document.title = title;
+
+      const menuName = document.getElementById("menuUserName");
+      const menuEmail = document.getElementById("menuUserEmail");
+      const btnLogout = document.getElementById("btnLogout");
+      const btnOpenAuth = document.getElementById("btnOpenAuthFromMenu");
+
+      if (currentUser) {
+        menuName.textContent = name || "Minha conta";
+        menuEmail.textContent = currentUser.email || "";
+        btnLogout.classList.remove("hidden");
+        btnOpenAuth.classList.add("hidden");
+      } else {
+        menuName.textContent = "Modo local";
+        menuEmail.textContent = "Dados salvos neste navegador";
+        btnLogout.classList.add("hidden");
+        btnOpenAuth.classList.remove("hidden");
+      }
+    }
+
+    // AUTH UI & HANDLERS
+    function showAuthAlert(msg, type = "error") {
+      const el = document.getElementById("authAlert");
+      el.textContent = msg;
+      el.className = `auth-alert show ${type}`;
+    }
+
+    function clearAuthAlert() {
+      const el = document.getElementById("authAlert");
+      el.className = "auth-alert";
+      el.textContent = "";
+    }
+
+    function translateAuthError(msg) {
+      const lower = String(msg || "").toLowerCase();
+      if (lower.includes("invalid login credentials")) return "E-mail ou senha incorretos.";
+      if (lower.includes("already registered")) return "Este e-mail já está cadastrado. Tente entrar.";
+      if (lower.includes("email not confirmed")) return "Confirme seu e-mail pelo link enviado antes de entrar.";
+      if (lower.includes("password should be at least")) return "A senha precisa ter pelo menos 6 caracteres.";
+      if (lower.includes("rate limit")) return "Muitas tentativas seguidas. Aguarde alguns instantes.";
+      return msg || "Erro ao autenticar. Tente novamente.";
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isSignup = mode === "signup";
+      document.getElementById("tabLogin").classList.toggle("active", !isSignup);
+      document.getElementById("tabSignup").classList.toggle("active", isSignup);
+      document.getElementById("tabLogin").setAttribute("aria-selected", String(!isSignup));
+      document.getElementById("tabSignup").setAttribute("aria-selected", String(isSignup));
+      document.getElementById("authNameField").classList.toggle("hidden", !isSignup);
+      document.getElementById("authName").required = isSignup;
+      document.getElementById("authPassword").autocomplete = isSignup ? "new-password" : "current-password";
+      document.getElementById("authSubmitBtn").textContent = isSignup ? "Criar minha conta" : "Entrar";
+      if (isSupabaseConfigured) clearAuthAlert();
+    }
+
+    document.getElementById("tabLogin").addEventListener("click", () => setAuthMode("login"));
+    document.getElementById("tabSignup").addEventListener("click", () => setAuthMode("signup"));
+
+    const pwdInput = document.getElementById("authPassword");
+    const btnTogglePwd = document.getElementById("btnTogglePwd");
+    btnTogglePwd.innerHTML = ICONS.eye;
+    btnTogglePwd.addEventListener("click", () => {
+      const showing = pwdInput.type === "text";
+      pwdInput.type = showing ? "password" : "text";
+      btnTogglePwd.innerHTML = showing ? ICONS.eye : ICONS.eyeOff;
+    });
+
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!sb) {
+        showAuthAlert("Configure SUPABASE_URL e SUPABASE_ANON_KEY no arquivo config.js primeiro.", "warn");
+        return;
+      }
+
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const name = document.getElementById("authName").value.trim();
+      const submitBtn = document.getElementById("authSubmitBtn");
+
+      clearAuthAlert();
+      submitBtn.disabled = true;
+      submitBtn.textContent = authMode === "signup" ? "Criando conta..." : "Entrando...";
+
+      try {
+        if (authMode === "signup") {
+          const { data, error } = await sb.auth.signUp({
+            email,
+            password,
+            options: { data: { name: name || email.split("@")[0] } }
+          });
+          if (error) throw error;
+          if (data.session && data.user) {
+            await loadCloudStateForUser(data.user);
+            showToast("Conta criada com sucesso!");
+          } else {
+            showAuthAlert("Conta criada! Verifique seu e-mail para confirmar o cadastro e depois clique em Entrar.", "success");
+            setAuthMode("login");
+          }
+        } else {
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          if (data.user) {
+            await loadCloudStateForUser(data.user);
+            showToast("Bem-vindo de volta!");
+          }
+        }
+      } catch (err) {
+        showAuthAlert(translateAuthError(err.message), "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = authMode === "signup" ? "Criar minha conta" : "Entrar";
+      }
+    });
+
+    document.getElementById("btnGuestMode").addEventListener("click", () => {
+      enterGuestMode();
+      showToast("Modo local ativo");
+    });
+
+    // CORE HELPERS
     function currentMonthData() {
       return state.months[state.currentMonth];
     }
@@ -1587,14 +1945,12 @@
       showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
-    function applyTheme() {
-      document.documentElement.setAttribute("data-theme", state.theme || "dark");
-      document.getElementById("btnTheme").innerHTML = state.theme === "light" ? ICONS.moon : ICONS.sun;
-    }
-
-    function applyBannerState() {
-      const dismissed = localStorage.getItem(BANNER_KEY) === "1";
-      document.getElementById("sourceBanner").classList.toggle("hidden", dismissed);
+    function applyTheme(forcedTheme) {
+      const t = forcedTheme || (state && state.theme) || localStorage.getItem(THEME_STORAGE_KEY) || "dark";
+      document.documentElement.setAttribute("data-theme", t);
+      const icon = t === "light" ? ICONS.moon : ICONS.sun;
+      document.getElementById("btnTheme").innerHTML = icon;
+      document.getElementById("btnAuthTheme").innerHTML = icon;
     }
 
     function statusLabel(st) {
@@ -1734,7 +2090,7 @@
         </div>
         <div class="donut-legend">
           ${parts.map(p => {
-            const pPct = total > 0 ? Math.round((p.value / total) * 100) : 0;
+            const pPct = total > 0 && (essential + nonEssential + posBalance) > 0 ? Math.round((p.value / total) * 100) : 0;
             return `
               <div class="legend-item">
                 <span class="legend-left"><span class="dot" style="background:${p.color}"></span>${p.label}</span>
@@ -1788,8 +2144,8 @@
     }
 
     function render() {
+      if (!state) return;
       applyTheme();
-      applyBannerState();
       renderMonthSelect();
 
       const data = currentMonthData();
@@ -1846,13 +2202,13 @@
 
       document.getElementById("incomeList").innerHTML = fIncomes.length
         ? fIncomes.map(renderItemRow).join("")
-        : renderEmptyState("Nenhuma entrada cadastrada neste mês.");
+        : renderEmptyState("Nenhuma entrada cadastrada neste mês. Clique em <strong>+ Entrada</strong> para começar.");
       document.getElementById("essentialList").innerHTML = fEss.length
         ? fEss.map(renderItemRow).join("")
-        : renderEmptyState("Nenhum gasto essencial cadastrado.");
+        : renderEmptyState("Nenhum gasto essencial cadastrado. Clique em <strong>+ Essencial</strong>.");
       document.getElementById("nonEssentialList").innerHTML = fNonEss.length
         ? fNonEss.map(renderItemRow).join("")
-        : renderEmptyState("Nenhum gasto não essencial ainda. Clique em <strong>+ Não Essencial</strong> ou mova um item acima.");
+        : renderEmptyState("Nenhum gasto não essencial ainda. Clique em <strong>+ Não Essencial</strong>.");
 
       document.getElementById("totalIncome").textContent = fmtBRL(sumIncome);
       document.getElementById("totalEssential").textContent = fmtBRL(sumEss);
@@ -1870,7 +2226,7 @@
         : `<div class="empty-state">Sem anotações neste mês.</div>`;
     }
 
-    // ACTIONS
+    // ITEM ACTIONS
     function togglePaid(id) {
       const data = currentMonthData();
       const item = data.items.find(x => x.id === id);
@@ -2097,28 +2453,39 @@
 
     document.getElementById("btnNewMonth").addEventListener("click", openMonthModal);
 
-    document.getElementById("btnTheme").addEventListener("click", () => {
-      state.theme = state.theme === "light" ? "dark" : "light";
-      saveState();
-      applyTheme();
-    });
+    function toggleThemeGlobal() {
+      const current = (state && state.theme) || localStorage.getItem(THEME_STORAGE_KEY) || "dark";
+      const next = current === "light" ? "dark" : "light";
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+      if (state) {
+        state.theme = next;
+        saveState();
+      }
+      applyTheme(next);
+    }
+
+    document.getElementById("btnTheme").addEventListener("click", toggleThemeGlobal);
+    document.getElementById("btnAuthTheme").addEventListener("click", toggleThemeGlobal);
 
     document.getElementById("syncBadge").addEventListener("click", () => {
-      const banner = document.getElementById("sourceBanner");
-      const willShow = banner.classList.contains("hidden");
-      localStorage.setItem(BANNER_KEY, willShow ? "0" : "1");
-      applyBannerState();
+      if (!currentUser) {
+        showAuthScreen();
+      } else {
+        showToast("Seus dados estão sincronizados na sua conta.");
+      }
     });
 
-    document.getElementById("btnToggleBanner").addEventListener("click", () => {
+    document.getElementById("btnOpenAuthFromMenu").addEventListener("click", () => {
       closeMoreMenu();
-      localStorage.setItem(BANNER_KEY, "0");
-      applyBannerState();
+      showAuthScreen();
     });
 
-    document.getElementById("btnDismissBanner").addEventListener("click", () => {
-      localStorage.setItem(BANNER_KEY, "1");
-      applyBannerState();
+    document.getElementById("btnLogout").addEventListener("click", async () => {
+      closeMoreMenu();
+      if (sb) await sb.auth.signOut();
+      currentUser = null;
+      state = null;
+      showAuthScreen("Você saiu da sua conta.", "success");
     });
 
     const searchInputEl = document.getElementById("searchInput");
@@ -2150,7 +2517,8 @@
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "backup-financeiro-lucas.json";
+      const slug = (getUserDisplayName() || "local").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      a.download = `backup-financeiro-${slug}.json`;
       a.click();
       showToast("Backup JSON baixado");
     });
@@ -2171,7 +2539,7 @@
           state = parsed;
           saveState();
           render();
-          showToast("Backup restaurado com sucesso!");
+          showToast("Backup importado com sucesso!");
         } catch (err) {
           showToast("Arquivo inválido: " + err.message);
         }
@@ -2180,23 +2548,41 @@
       e.target.value = "";
     });
 
-    document.getElementById("btnReset").addEventListener("click", () => {
+    document.getElementById("btnClearMonth").addEventListener("click", () => {
       closeMoreMenu();
+      const data = currentMonthData();
       openConfirmModal(
-        "Restaurar planilha original",
-        "Restaurar exatamente os valores originais da sua planilha? Suas edições locais atuais serão substituídas.",
-        "Restaurar original",
+        "Limpar mês atual",
+        `Remover todos os lançamentos e anotações de "${data.label}"?`,
+        "Limpar mês",
         () => {
-          state = getInitialData();
+          data.items = [];
+          data.notes = [];
           saveState();
           render();
-          showToast("Valores originais restaurados");
+          showToast("Mês atual limpo");
         }
       );
     });
 
-    render();
-    hydrateFromCloud();
+    // BOOTSTRAP
+    async function initApp() {
+      applyTheme();
+      if (sb) {
+        try {
+          const { data: { session } } = await sb.auth.getSession();
+          if (session && session.user) {
+            await loadCloudStateForUser(session.user);
+            return;
+          }
+        } catch (e) {
+          console.error("Session check error:", e);
+        }
+      }
+      showAuthScreen();
+    }
+
+    initApp();
   </script>
 </body>
 </html>
