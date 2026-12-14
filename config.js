@@ -1,7 +1,6 @@
 // Configuração do Supabase (chaves públicas - a segurança é garantida pelo RLS no banco)
-// Pegue esses dois valores no painel do Supabase:
-// Project Settings -> API -> Project URL e "anon public" key
+// Project: controle-financeiro (South America - São Paulo)
 window.APP_CONFIG = {
-  SUPABASE_URL: "COLE_SUA_SUPABASE_URL_AQUI",
-  SUPABASE_ANON_KEY: "COLE_SUA_SUPABASE_ANON_KEY_AQUI"
+  SUPABASE_URL: "https://wgrqsvxxenjdvymkpfkp.supabase.co",
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndncnFzdnh4ZW5qZHZ5bWtwZmtwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNjMxNDQsImV4cCI6MjExMjgzOTE0NH0.rTW_xX1odJKKjPU87XOLvZaMT5Ahv05MaK5Qa8ZgAZE"
 };
