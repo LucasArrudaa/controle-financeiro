@@ -912,6 +912,62 @@
     .tag-pending { background: var(--amber-soft); color: var(--amber); }
     .tag-open { background: rgba(148, 163, 184, 0.15); color: var(--muted); }
     .tag-card { background: var(--violet-soft); color: var(--violet); }
+    .tag-installment { background: var(--blue-soft); color: var(--blue); }
+    .tag-done { background: var(--emerald-soft); color: var(--emerald); }
+
+    .installment-box {
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .installment-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      margin: 0 !important;
+      color: var(--text) !important;
+      font-size: 0.84rem !important;
+      font-weight: 600 !important;
+    }
+    .installment-toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .installment-toggle input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--blue);
+      cursor: pointer;
+      margin: 0;
+    }
+    .installment-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--divider);
+    }
+    .installment-grid label {
+      font-size: 0.74rem;
+      margin-bottom: 4px;
+    }
+    .installment-grid input {
+      padding: 8px 10px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+    .installment-hint {
+      grid-column: 1 / -1;
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
 
     .item-amount {
       font-size: 0.91rem;
@@ -1524,6 +1580,31 @@
           </div>
         </div>
 
+        <div class="field" id="installmentField">
+          <div class="installment-box">
+            <label class="installment-toggle" for="itemInstallmentToggle">
+              <span class="installment-toggle-left">
+                <svg class="ico ico-sm" style="color:var(--blue)" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>Compra parcelada?</span>
+              </span>
+              <input type="checkbox" id="itemInstallmentToggle" />
+            </label>
+            <div class="installment-grid hidden" id="installmentInputs">
+              <div>
+                <label for="itemInstRemaining">Parcelas que faltam</label>
+                <input type="number" id="itemInstRemaining" min="0" max="360" placeholder="Ex.: 4" />
+              </div>
+              <div>
+                <label for="itemInstTotal">Total (opcional)</label>
+                <input type="number" id="itemInstTotal" min="1" max="360" placeholder="Ex.: 6" />
+              </div>
+              <div class="installment-hint" id="installmentHint">
+                A cada pagamento marcado como pago, diminui 1 parcela automaticamente.
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="modal-footer">
           <button type="button" class="btn" onclick="closeModal('itemModal')">Cancelar</button>
           <button type="submit" class="btn btn-primary">Salvar</button>
@@ -1547,7 +1628,7 @@
           <input type="text" id="newMonthName" placeholder="Ex.: Jan/2027" required />
         </div>
         <p class="confirm-msg" style="font-size:0.8rem">
-          Os itens e anotações do mês atual serão duplicados como base, com os status resetados para pendente.
+          Os itens e anotações do mês atual serão duplicados como base, com os status resetados para pendente. Compras parceladas já quitadas não são copiadas.
         </p>
         <div class="modal-footer">
           <button type="button" class="btn" onclick="closeModal('monthModal')">Cancelar</button>
@@ -1994,6 +2075,22 @@
       });
     }
 
+    function renderInstallmentTag(item) {
+      if (item.type === "income") return "";
+      const rem = item.installmentsRemaining;
+      if (rem === null || rem === undefined || rem === "") return "";
+      const nRem = Number(rem);
+      if (!Number.isFinite(nRem)) return "";
+      if (nRem <= 0) {
+        return `<span class="tag tag-done">Quitado</span>`;
+      }
+      const tot = Number(item.installmentsTotal);
+      const label = (Number.isFinite(tot) && tot > 0)
+        ? (nRem === 1 ? `Falta 1/${tot}` : `Faltam ${nRem}/${tot}`)
+        : (nRem === 1 ? `Falta 1x` : `Faltam ${nRem}x`);
+      return `<span class="tag tag-installment">${label}</span>`;
+    }
+
     function renderItemRow(item) {
       const isIncome = item.type === "income";
       const isPaid = item.status === "paid";
@@ -2010,15 +2107,18 @@
         ? `<button class="icon-btn" title="${swapTitle}" onclick="swapCategory('${item.id}', '${swapTarget}')">${ICONS.swap}</button>`
         : "";
 
+      const instTag = renderInstallmentTag(item);
+
       return `
         <div class="item-row ${!isIncome && isPaid ? "paid" : ""}">
-          <button class="check-btn ${isPaid ? "checked" : ""}" title="${isPaid ? "Marcar como pendente" : "Marcar como pago"}" onclick="togglePaid('${item.id}')">
+          <button class="check-btn ${isPaid ? "checked" : ""}" title="${isPaid ? "Desmarcar pagamento" : "Registrar pagamento"}" onclick="togglePaid('${item.id}')">
             ${isPaid ? ICONS.check : ""}
           </button>
           <div class="item-info">
             <div class="item-desc">${escapeHtml(item.desc)}</div>
             <div class="item-meta">
               <span class="tag ${st.cls}">${st.text}</span>
+              ${instTag}
             </div>
           </div>
           ${amountHtml}
@@ -2231,7 +2331,37 @@
       const data = currentMonthData();
       const item = data.items.find(x => x.id === id);
       if (!item) return;
-      item.status = item.status === "paid" ? (item.amount === null ? "open" : "pending") : "paid";
+
+      const hasInstallments = item.type !== "income" && item.installmentsRemaining !== null && item.installmentsRemaining !== undefined && item.installmentsRemaining !== "";
+
+      if (item.status === "paid") {
+        // Desmarcando pagamento
+        const restoreStatus = item._prevStatus || (item.amount === null ? "open" : "pending");
+        item.status = restoreStatus;
+        if (hasInstallments && item._decrementedOnPay) {
+          item.installmentsRemaining = Number(item.installmentsRemaining) + 1;
+          item._decrementedOnPay = false;
+          showToast(`Pagamento desfeito — faltam ${item.installmentsRemaining}x`);
+        }
+      } else {
+        // Registrando pagamento
+        item._prevStatus = item.status;
+        item.status = "paid";
+        if (hasInstallments) {
+          const cur = Number(item.installmentsRemaining);
+          if (cur > 0) {
+            item.installmentsRemaining = cur - 1;
+            item._decrementedOnPay = true;
+            if (item.installmentsRemaining === 0) {
+              showToast("Pagamento registrado — compra quitada!");
+            } else {
+              const s = item.installmentsRemaining === 1 ? "falta 1 parcela" : `faltam ${item.installmentsRemaining} parcelas`;
+              showToast(`Pagamento registrado — ${s}`);
+            }
+          }
+        }
+      }
+
       saveState();
       render();
     }
@@ -2283,10 +2413,38 @@
       });
     }
 
+    function syncInstallmentUI() {
+      const type = document.getElementById("itemType").value;
+      const isExpense = type !== "income";
+      const field = document.getElementById("installmentField");
+      const toggle = document.getElementById("itemInstallmentToggle");
+      const inputs = document.getElementById("installmentInputs");
+      const remInput = document.getElementById("itemInstRemaining");
+
+      field.classList.toggle("hidden", !isExpense);
+      if (!isExpense) {
+        toggle.checked = false;
+        inputs.classList.add("hidden");
+        remInput.required = false;
+      } else {
+        const active = toggle.checked;
+        inputs.classList.toggle("hidden", !active);
+        remInput.required = active;
+      }
+    }
+
+    document.getElementById("itemInstallmentToggle").addEventListener("change", () => {
+      syncInstallmentUI();
+      if (document.getElementById("itemInstallmentToggle").checked) {
+        setTimeout(() => document.getElementById("itemInstRemaining").focus(), 40);
+      }
+    });
+
     document.getElementById("typeSegment").addEventListener("click", (e) => {
       const btn = e.target.closest(".seg-btn");
       if (!btn) return;
       setSegmentValue("typeSegment", "itemType", btn.dataset.val);
+      syncInstallmentUI();
     });
 
     document.getElementById("statusSegment").addEventListener("click", (e) => {
@@ -2300,6 +2458,10 @@
       document.getElementById("editId").value = id || "";
       setSegmentValue("typeSegment", "itemType", type);
 
+      const instToggle = document.getElementById("itemInstallmentToggle");
+      const instRem = document.getElementById("itemInstRemaining");
+      const instTot = document.getElementById("itemInstTotal");
+
       if (id) {
         const item = currentMonthData().items.find(x => x.id === id);
         if (!item) return;
@@ -2309,6 +2471,11 @@
           ? String(item.amount).replace(".", ",")
           : "";
         setSegmentValue("statusSegment", "itemStatus", item.status || "pending");
+
+        const hasInst = item.type !== "income" && item.installmentsRemaining !== null && item.installmentsRemaining !== undefined && item.installmentsRemaining !== "";
+        instToggle.checked = hasInst;
+        instRem.value = hasInst ? String(item.installmentsRemaining) : "";
+        instTot.value = (hasInst && item.installmentsTotal) ? String(item.installmentsTotal) : "";
       } else {
         document.getElementById("modalTitle").textContent =
           type === "income" ? "Nova Entrada" :
@@ -2316,7 +2483,11 @@
         document.getElementById("itemDesc").value = "";
         document.getElementById("itemAmount").value = "";
         setSegmentValue("statusSegment", "itemStatus", type === "income" ? "paid" : "pending");
+        instToggle.checked = false;
+        instRem.value = "";
+        instTot.value = "";
       }
+      syncInstallmentUI();
       modal.classList.add("open");
       setTimeout(() => document.getElementById("itemDesc").focus(), 60);
     }
@@ -2362,6 +2533,13 @@
       let status = document.getElementById("itemStatus").value;
       if (amount === null && status === "pending") status = "open";
 
+      const isExpense = type !== "income";
+      const instActive = isExpense && document.getElementById("itemInstallmentToggle").checked;
+      const rawRem = document.getElementById("itemInstRemaining").value.trim();
+      const rawTot = document.getElementById("itemInstTotal").value.trim();
+      const installmentsRemaining = (instActive && rawRem !== "") ? Math.max(0, parseInt(rawRem, 10)) : null;
+      const installmentsTotal = (instActive && rawTot !== "") ? Math.max(1, parseInt(rawTot, 10)) : null;
+
       if (!desc) return;
       const data = currentMonthData();
       if (id) {
@@ -2371,10 +2549,22 @@
           item.desc = desc;
           item.amount = amount;
           item.status = status;
+          item.installmentsRemaining = installmentsRemaining;
+          item.installmentsTotal = installmentsTotal;
+          if (!instActive) item._decrementedOnPay = false;
         }
         showToast("Lançamento atualizado");
       } else {
-        data.items.push({ id: uid(), type, desc, amount, status });
+        data.items.push({
+          id: uid(),
+          type,
+          desc,
+          amount,
+          status,
+          installmentsRemaining,
+          installmentsTotal,
+          _decrementedOnPay: false
+        });
         showToast("Lançamento adicionado");
       }
       saveState();
@@ -2389,11 +2579,16 @@
       const key = "m_" + Date.now();
       const copy = JSON.parse(JSON.stringify(currentMonthData()));
       copy.label = label;
-      copy.items = copy.items.map(i => ({
-        ...i,
-        id: uid(),
-        status: i.type === "income" ? "pending" : (i.amount === null ? "open" : "pending")
-      }));
+      copy.items = copy.items
+        .filter(i => !(i.type !== "income" && i.installmentsRemaining !== null && i.installmentsRemaining !== undefined && Number(i.installmentsRemaining) <= 0))
+        .map(i => ({
+          ...i,
+          id: uid(),
+          _decrementedOnPay: false,
+          status: i.type === "income"
+            ? "pending"
+            : (i.amount === null ? "open" : (i._prevStatus === "card" || i.status === "card" ? "card" : "pending"))
+        }));
       state.months[key] = copy;
       state.currentMonth = key;
       saveState();
