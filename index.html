@@ -1407,12 +1407,17 @@
         <div class="kpi-card kpi-reserve">
           <div>
             <div class="kpi-label">
-              <span>Reserva Ideal (6×)</span>
-              <span class="kpi-pill pill-violet">Essenciais</span>
+              <span>Meta p/ Investir</span>
+              <span class="kpi-pill pill-violet" id="kpiReserveBadge">20% da renda</span>
             </div>
             <div class="kpi-value val-violet" id="kpiReserve">R$ 0,00</div>
           </div>
-          <div class="kpi-sub">Meta de 6 meses de gastos essenciais</div>
+          <div>
+            <div class="kpi-sub" id="kpiReserveSub">Guarde 20% das entradas para começar a investir</div>
+            <div class="progress-wrap">
+              <div class="progress-fill" id="investBar" style="width:0%; background: var(--violet);"></div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -2258,7 +2263,7 @@
       const sumNonEss = nonEssentials.reduce((a, b) => a + (Number(b.amount) || 0), 0);
       const sumExpense = sumEss + sumNonEss;
       const balance = sumIncome - sumExpense;
-      const reserve = sumEss * 6;
+      const investGoal = sumIncome * 0.20;
       const commitPct = sumIncome > 0 ? (sumExpense / sumIncome) * 100 : 0;
 
       // KPIs
@@ -2284,7 +2289,37 @@
       balBadge.textContent = balance < 0 ? "Negativo" : "Positivo";
       balBadge.className = "kpi-pill " + (balance < 0 ? "pill-rose" : "pill-blue");
 
-      document.getElementById("kpiReserve").textContent = fmtBRL(reserve);
+      document.getElementById("kpiReserve").textContent = fmtBRL(investGoal);
+      const invBadge = document.getElementById("kpiReserveBadge");
+      const invSub = document.getElementById("kpiReserveSub");
+      const invBar = document.getElementById("investBar");
+      if (sumIncome <= 0) {
+        invBadge.textContent = "20% da renda";
+        invBadge.className = "kpi-pill pill-violet";
+        invSub.textContent = "Guarde 20% das entradas para começar a investir";
+        invBar.style.width = "0%";
+        invBar.style.background = "var(--violet)";
+      } else if (balance >= investGoal) {
+        invBadge.textContent = "Meta atingida";
+        invBadge.className = "kpi-pill pill-emerald";
+        invSub.textContent = "Sua sobra já cobre os 20% para investir!";
+        invBar.style.width = "100%";
+        invBar.style.background = "linear-gradient(90deg, #10b981, #34d399)";
+      } else if (balance > 0) {
+        const coveredPct = Math.round((balance / investGoal) * 100);
+        const missing = investGoal - balance;
+        invBadge.textContent = "20% da renda";
+        invBadge.className = "kpi-pill pill-violet";
+        invSub.textContent = `Sobra cobre ${coveredPct}% • faltam ${fmtBRL(missing)}`;
+        invBar.style.width = `${Math.min(100, coveredPct)}%`;
+        invBar.style.background = "linear-gradient(90deg, #8b5cf6, #a78bfa)";
+      } else {
+        invBadge.textContent = "20% da renda";
+        invBadge.className = "kpi-pill pill-violet";
+        invSub.textContent = "Tente guardar 20% das entradas para investir";
+        invBar.style.width = "0%";
+        invBar.style.background = "var(--violet)";
+      }
 
       // Charts
       renderDonut(sumIncome, sumEss, sumNonEss, balance);
