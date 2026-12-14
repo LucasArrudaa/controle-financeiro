@@ -293,7 +293,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      margin: 18px 0 14px;
+      margin: 16px 0 14px;
       color: var(--subtle);
       font-size: 0.75rem;
     }
@@ -302,6 +302,49 @@
       flex: 1;
       height: 1px;
       background: var(--divider);
+    }
+    .btn-google {
+      width: 100%;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      gap: 10px;
+    }
+    .btn-google:hover { background: var(--surface-hover); border-color: var(--text); }
+    .otp-input {
+      text-align: center;
+      font-size: 1.5rem !important;
+      font-weight: 800;
+      letter-spacing: 0.4em;
+      font-variant-numeric: tabular-nums;
+      padding: 12px 14px !important;
+    }
+    .auth-sub-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.78rem;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--blue);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .link-btn:hover { text-decoration: underline; }
+    .link-btn:disabled { color: var(--subtle); cursor: not-allowed; text-decoration: none; }
+    .pwd-hint {
+      font-size: 0.72rem;
+      color: var(--subtle);
+      margin-top: 5px;
     }
 
     /* STICKY GLASS TOPBAR */
@@ -1315,33 +1358,62 @@
 
       <div class="auth-alert" id="authAlert"></div>
 
-      <form id="authForm">
-        <div class="field hidden" id="authNameField">
-          <label for="authName">Seu nome</label>
-          <input type="text" id="authName" placeholder="Ex.: Lucas, Ana, Pedro..." autocomplete="name" />
-        </div>
+      <!-- STEP 1: GOOGLE + EMAIL/SENHA -->
+      <div id="authCredentialsStep">
+        <button type="button" class="btn btn-google" id="btnGoogleLogin">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.8-5.5 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.2 14.7 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12S6.6 21.8 12 21.8c6.9 0 9.6-4.8 9.6-7.3 0-.5-.1-.9-.1-1.3H12z"/>
+            <path fill="#34A853" d="M3.3 7.3l3.2 2.3C7.4 7.5 9.5 6 12 6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.2 14.7 2.2 12 2.2 8.2 2.2 4.9 4.3 3.3 7.3z"/>
+            <path fill="#FBBC05" d="M12 21.8c2.6 0 4.8-.9 6.4-2.3l-3-2.4c-.8.6-1.9 1-3.4 1-2.6 0-4.8-1.7-5.6-4.1l-3.2 2.5C4.8 19.6 8.1 21.8 12 21.8z"/>
+            <path fill="#4285F4" d="M21.6 14.5c0-.5-.1-.9-.1-1.3H12v3.9h5.5c-.3 1.2-1 2.2-2.1 2.9l3 2.4c1.8-1.6 3.2-4.1 3.2-7.9z"/>
+          </svg>
+          <span>Continuar com Google</span>
+        </button>
 
-        <div class="field">
-          <label for="authEmail">E-mail</label>
-          <input type="email" id="authEmail" placeholder="voce@email.com" autocomplete="email" required />
-        </div>
+        <div class="auth-divider">ou com e-mail</div>
 
-        <div class="field">
-          <label for="authPassword">Senha</label>
-          <div class="password-wrap">
-            <input type="password" id="authPassword" placeholder="Mínimo 6 caracteres" autocomplete="current-password" minlength="6" required />
-            <button type="button" class="password-toggle" id="btnTogglePwd" title="Mostrar/ocultar senha" aria-label="Mostrar ou ocultar senha"></button>
+        <form id="authForm">
+          <div class="field hidden" id="authNameField">
+            <label for="authName">Seu nome</label>
+            <input type="text" id="authName" placeholder="Ex.: Lucas, Ana, Pedro..." autocomplete="name" />
           </div>
+
+          <div class="field">
+            <label for="authEmail">E-mail</label>
+            <input type="email" id="authEmail" placeholder="voce@email.com" autocomplete="email" required />
+          </div>
+
+          <div class="field">
+            <label for="authPassword">Senha</label>
+            <div class="password-wrap">
+              <input type="password" id="authPassword" placeholder="Mínimo 8 caracteres" autocomplete="current-password" minlength="6" required />
+              <button type="button" class="password-toggle" id="btnTogglePwd" title="Mostrar/ocultar senha" aria-label="Mostrar ou ocultar senha"></button>
+            </div>
+            <div class="pwd-hint hidden" id="pwdHint">Use pelo menos 8 caracteres com letras e números.</div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full" id="authSubmitBtn">Entrar</button>
+        </form>
+
+        <div class="auth-divider">ou</div>
+
+        <button type="button" class="btn btn-full" id="btnGuestMode">
+          Continuar sem conta (salvar só neste navegador)
+        </button>
+      </div>
+
+      <!-- STEP 2: VERIFICAÇÃO POR CÓDIGO NO E-MAIL (OTP 6 DÍGITOS) -->
+      <form id="otpForm" class="hidden">
+        <div class="field">
+          <label for="otpCodeInput">Código de 6 dígitos enviado para <strong id="otpEmailLabel"></strong></label>
+          <input type="text" id="otpCodeInput" class="otp-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required />
         </div>
-
-        <button type="submit" class="btn btn-primary btn-full" id="authSubmitBtn">Entrar</button>
+        <button type="submit" class="btn btn-primary btn-full" id="otpSubmitBtn">Verificar código e entrar</button>
+        <div class="auth-sub-actions">
+          <button type="button" class="link-btn" id="btnResendOtp">Reenviar código</button>
+          <button type="button" class="link-btn" id="btnBackToAuth">Trocar e-mail</button>
+        </div>
       </form>
-
-      <div class="auth-divider">ou</div>
-
-      <button type="button" class="btn btn-full" id="btnGuestMode">
-        Continuar sem conta (salvar só neste navegador)
-      </button>
     </div>
   </section>
 
@@ -2011,21 +2083,62 @@
       const lower = String(msg || "").toLowerCase();
       if (lower.includes("invalid login credentials")) return "E-mail ou senha incorretos.";
       if (lower.includes("already registered")) return "Este e-mail já está cadastrado. Tente entrar.";
-      if (lower.includes("email not confirmed")) return "Confirme seu e-mail pelo link enviado antes de entrar.";
-      if (lower.includes("password should be at least")) return "A senha precisa ter pelo menos 6 caracteres.";
+      if (lower.includes("email not confirmed")) return "E-mail ainda não verificado. Digite o código de 6 dígitos enviado para seu e-mail.";
+      if (lower.includes("token has expired") || lower.includes("invalid otp") || lower.includes("otp")) return "Código inválido ou expirado. Clique em Reenviar código.";
+      if (lower.includes("password should be at least")) return "A senha precisa ter pelo menos 8 caracteres.";
+      if (lower.includes("provider is not enabled")) return "Login com Google ainda precisa ser ativado no painel do Supabase (Authentication → Providers → Google).";
       if (lower.includes("rate limit")) return "Muitas tentativas seguidas. Aguarde alguns instantes.";
       return msg || "Erro ao autenticar. Tente novamente.";
     }
 
+    let pendingOtpEmail = "";
+    let resendCooldownTimer = null;
+
+    function showOtpStep(email, infoMsg) {
+      pendingOtpEmail = email;
+      document.getElementById("otpEmailLabel").textContent = email;
+      document.getElementById("otpCodeInput").value = "";
+      document.getElementById("authCredentialsStep").classList.add("hidden");
+      document.getElementById("otpForm").classList.remove("hidden");
+      if (infoMsg) showAuthAlert(infoMsg, "success");
+      setTimeout(() => document.getElementById("otpCodeInput").focus(), 60);
+    }
+
+    function showCredentialsStep() {
+      document.getElementById("otpForm").classList.add("hidden");
+      document.getElementById("authCredentialsStep").classList.remove("hidden");
+    }
+
+    function startResendCooldown(seconds = 60) {
+      const btn = document.getElementById("btnResendOtp");
+      let left = seconds;
+      btn.disabled = true;
+      btn.textContent = `Reenviar em ${left}s`;
+      clearInterval(resendCooldownTimer);
+      resendCooldownTimer = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+          clearInterval(resendCooldownTimer);
+          btn.disabled = false;
+          btn.textContent = "Reenviar código";
+        } else {
+          btn.textContent = `Reenviar em ${left}s`;
+        }
+      }, 1000);
+    }
+
     function setAuthMode(mode) {
       authMode = mode;
+      showCredentialsStep();
       const isSignup = mode === "signup";
       document.getElementById("tabLogin").classList.toggle("active", !isSignup);
       document.getElementById("tabSignup").classList.toggle("active", isSignup);
       document.getElementById("tabLogin").setAttribute("aria-selected", String(!isSignup));
       document.getElementById("tabSignup").setAttribute("aria-selected", String(isSignup));
       document.getElementById("authNameField").classList.toggle("hidden", !isSignup);
+      document.getElementById("pwdHint").classList.toggle("hidden", !isSignup);
       document.getElementById("authName").required = isSignup;
+      document.getElementById("authPassword").minLength = isSignup ? 8 : 6;
       document.getElementById("authPassword").autocomplete = isSignup ? "new-password" : "current-password";
       document.getElementById("authSubmitBtn").textContent = isSignup ? "Criar minha conta" : "Entrar";
       if (isSupabaseConfigured) clearAuthAlert();
@@ -2033,6 +2146,85 @@
 
     document.getElementById("tabLogin").addEventListener("click", () => setAuthMode("login"));
     document.getElementById("tabSignup").addEventListener("click", () => setAuthMode("signup"));
+
+    // Login com Google (OAuth)
+    document.getElementById("btnGoogleLogin").addEventListener("click", async () => {
+      if (!sb) {
+        showAuthAlert("Configure SUPABASE_URL e SUPABASE_ANON_KEY no arquivo config.js primeiro.", "warn");
+        return;
+      }
+      const btn = document.getElementById("btnGoogleLogin");
+      btn.disabled = true;
+      clearAuthAlert();
+      try {
+        const { error } = await sb.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo: window.location.origin }
+        });
+        if (error) throw error;
+      } catch (err) {
+        showAuthAlert(translateAuthError(err.message), "error");
+        btn.disabled = false;
+      }
+    });
+
+    // Verificação do código OTP de 6 dígitos
+    document.getElementById("otpCodeInput").addEventListener("input", (e) => {
+      e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6);
+    });
+
+    document.getElementById("otpForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!sb || !pendingOtpEmail) return;
+      const token = document.getElementById("otpCodeInput").value.trim();
+      if (token.length !== 6) {
+        showAuthAlert("Digite os 6 números do código enviado por e-mail.", "error");
+        return;
+      }
+      const btn = document.getElementById("otpSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Verificando...";
+      clearAuthAlert();
+      try {
+        const { data, error } = await sb.auth.verifyOtp({
+          email: pendingOtpEmail,
+          token,
+          type: "signup"
+        });
+        if (error) throw error;
+        if (data.user) {
+          showCredentialsStep();
+          await loadCloudStateForUser(data.user);
+          showToast("E-mail verificado! Bem-vindo!");
+        }
+      } catch (err) {
+        showAuthAlert(translateAuthError(err.message), "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Verificar código e entrar";
+      }
+    });
+
+    document.getElementById("btnResendOtp").addEventListener("click", async () => {
+      if (!sb || !pendingOtpEmail) return;
+      clearAuthAlert();
+      try {
+        const { error } = await sb.auth.resend({
+          type: "signup",
+          email: pendingOtpEmail
+        });
+        if (error) throw error;
+        showAuthAlert("Novo código enviado! Confira sua caixa de entrada e spam.", "success");
+        startResendCooldown(60);
+      } catch (err) {
+        showAuthAlert(translateAuthError(err.message), "error");
+      }
+    });
+
+    document.getElementById("btnBackToAuth").addEventListener("click", () => {
+      showCredentialsStep();
+      clearAuthAlert();
+    });
 
     const pwdInput = document.getElementById("authPassword");
     const btnTogglePwd = document.getElementById("btnTogglePwd");
@@ -2061,6 +2253,10 @@
 
       try {
         if (authMode === "signup") {
+          if (password.length < 8) {
+            showAuthAlert("Para sua segurança, use uma senha com pelo menos 8 caracteres.", "error");
+            return;
+          }
           const { data, error } = await sb.auth.signUp({
             email,
             password,
@@ -2071,12 +2267,20 @@
             await loadCloudStateForUser(data.user);
             showToast("Conta criada com sucesso!");
           } else {
-            showAuthAlert("Conta criada! Verifique seu e-mail para confirmar o cadastro e depois clique em Entrar.", "success");
-            setAuthMode("login");
+            showOtpStep(email, "Código de 6 dígitos enviado para o seu e-mail! Digite abaixo para confirmar.");
+            startResendCooldown(60);
           }
         } else {
           const { data, error } = await sb.auth.signInWithPassword({ email, password });
-          if (error) throw error;
+          if (error) {
+            if (String(error.message || "").toLowerCase().includes("email not confirmed")) {
+              await sb.auth.resend({ type: "signup", email }).catch(() => {});
+              showOtpStep(email, "Seu e-mail ainda não foi verificado. Reenviamos o código de 6 dígitos!");
+              startResendCooldown(60);
+              return;
+            }
+            throw error;
+          }
           if (data.user) {
             await loadCloudStateForUser(data.user);
             showToast("Bem-vindo de volta!");
@@ -3024,6 +3228,11 @@
     async function initApp() {
       applyTheme();
       if (sb) {
+        sb.auth.onAuthStateChange(async (event, session) => {
+          if (event === "SIGNED_IN" && session && session.user && (!currentUser || currentUser.id !== session.user.id)) {
+            await loadCloudStateForUser(session.user);
+          }
+        });
         try {
           const { data: { session } } = await sb.auth.getSession();
           if (session && session.user) {
