@@ -30,7 +30,6 @@ Se você caiu aqui por acaso e quiser testar ou adaptar para o seu uso pessoal, 
 - `index.html` — Aplicação web completa (login/cadastro, dashboard, gráficos e sincronização).
 - `config.js` — Configuração da URL e da chave pública (`anon`) do Supabase.
 - `supabase-schema.sql` — Script SQL para criar a tabela `finance_states` com **Row Level Security (RLS)** ativado.
-- `Lucas - Planilha Financeira v2.xlsx` — Planilha de referência que deu origem ao layout do app.
 
 ---
 
