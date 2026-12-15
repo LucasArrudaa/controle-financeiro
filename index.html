@@ -1020,6 +1020,134 @@
     .tag-card { background: var(--violet-soft); color: var(--violet); }
     .tag-installment { background: var(--blue-soft); color: var(--blue); }
     .tag-done { background: var(--emerald-soft); color: var(--emerald); }
+    .tag-auto { background: var(--emerald-soft); color: var(--emerald); }
+
+    /* SUBCONTAS DE CARTÃO */
+    .item-group {
+      border-bottom: 1px solid var(--divider);
+    }
+    .item-group:last-child { border-bottom: none; }
+    .item-group .item-row { border-bottom: none; }
+
+    .subitems-toggle-btn,
+    .subitems-add-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(139, 92, 246, 0.28);
+      background: var(--violet-soft);
+      color: var(--violet);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      line-height: 1.3;
+    }
+    .subitems-toggle-btn:hover,
+    .subitems-add-pill:hover {
+      filter: brightness(1.12);
+      border-color: var(--violet);
+    }
+    .subitems-add-pill {
+      background: transparent;
+      border-style: dashed;
+      color: var(--muted);
+      border-color: var(--border-strong);
+    }
+    .subitems-add-pill:hover {
+      color: var(--violet);
+      border-color: var(--violet);
+      background: var(--violet-soft);
+    }
+
+    .subitems-panel {
+      margin: 2px 0 10px 26px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--violet);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .subitem-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      min-width: 0;
+    }
+    .subitem-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .subitem-desc {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .subitem-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .subitem-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .subitem-amount {
+      font-size: 0.83rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .subitem-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .subitems-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 6px;
+      margin-top: 2px;
+      border-top: 1px dashed var(--divider);
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .subitems-summary {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
+    }
+    .subitems-summary strong { color: var(--text); font-variant-numeric: tabular-nums; }
+    .subitems-summary .ok { color: var(--emerald); font-weight: 700; }
+    .subitems-summary .warn { color: var(--amber); font-weight: 700; }
+    .subitems-footer-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
 
     .installment-box {
       padding: 11px 12px;
@@ -1159,7 +1287,62 @@
       gap: 10px;
     }
 
-    /* NOTES */
+    /* NOTES & REMINDERS */
+    .reminder-banner-host {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .reminder-banner-host:empty { display: none; }
+    .reminder-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(245, 158, 11, 0.07));
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      border-left: 4px solid var(--amber);
+      box-shadow: var(--shadow);
+    }
+    .reminder-banner-body {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1 1 220px;
+    }
+    .reminder-banner-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--amber);
+    }
+    .reminder-banner-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .reminder-banner-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .reminder-banner-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     .notes-list {
       display: flex;
       flex-direction: column;
@@ -1178,7 +1361,89 @@
       font-size: 0.84rem;
       line-height: 1.45;
     }
+    .note-content {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .note-text {
+      word-break: break-word;
+      color: var(--text);
+    }
+    .note-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .note-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+    }
+    .note-badge.due {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border-color: rgba(244, 63, 94, 0.32);
+    }
+    .note-badge.muted {
+      background: var(--surface-2);
+      color: var(--subtle);
+      border-color: var(--border);
+    }
+    .note-cancel-btn {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      background: transparent;
+      color: var(--rose);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .note-cancel-btn:hover {
+      background: var(--rose-soft);
+    }
+    .note-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
     .note-item .icon-btn { width: 26px; height: 26px; flex-shrink: 0; }
+
+    .reminder-perm-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .reminder-perm-box.granted {
+      border-color: rgba(16, 185, 129, 0.3);
+      color: var(--emerald);
+    }
+    .reminder-perm-box.denied {
+      border-color: rgba(244, 63, 94, 0.28);
+      color: var(--rose);
+    }
 
     /* MODALS & FORMS */
     .modal-backdrop {
@@ -1369,6 +1634,25 @@
         margin-top: -28px;
       }
       .segmented.cols-4 { grid-template-columns: repeat(2, 1fr); }
+      .subitems-panel {
+        margin: 2px 0 10px 6px;
+        padding: 9px 10px;
+      }
+      .subitem-row {
+        flex-wrap: wrap;
+        gap: 6px 8px;
+      }
+      .subitem-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .subitems-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .subitems-footer-actions {
+        justify-content: flex-end;
+      }
     }
   </style>
 </head>
@@ -1518,6 +1802,9 @@
     </div>
 
     <div class="container">
+      <!-- REMINDER NOTIFICATIONS BANNER -->
+      <div id="reminderBannerHost" class="reminder-banner-host" aria-live="polite"></div>
+
       <!-- KPI CARDS -->
       <section class="kpi-grid">
         <div class="kpi-card kpi-income">
@@ -1734,6 +2021,17 @@
           <input type="text" id="itemDesc" placeholder="Ex.: Aluguel, Salário, Nubank..." required />
         </div>
 
+        <div class="field hidden" id="autoSumField">
+          <div class="installment-box">
+            <label class="installment-toggle" for="itemAutoSumToggle">
+              <span class="installment-toggle-left">
+                <span id="itemAutoSumLabel">Calcular valor pela soma das subcontas</span>
+              </span>
+              <input type="checkbox" id="itemAutoSumToggle" />
+            </label>
+          </div>
+        </div>
+
         <div class="field" id="amountField">
           <label for="itemAmount" id="itemAmountLabel">Valor — deixe vazio se ainda não souber</label>
           <div class="currency-input-wrap">
@@ -1783,6 +2081,73 @@
     </div>
   </div>
 
+  <!-- MODAL SUBITEM (SUBCONTA DE CARTÃO) -->
+  <div class="modal-backdrop" id="subitemModal" role="dialog" aria-modal="true" aria-labelledby="subitemModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="subitemModalTitle">Nova subconta</h2>
+        <button type="button" class="icon-btn" onclick="closeModal('subitemModal')" aria-label="Fechar">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="subitemForm">
+        <input type="hidden" id="subParentId" />
+        <input type="hidden" id="subEditId" />
+
+        <div class="field">
+          <label for="subDesc">Descrição da subconta</label>
+          <input type="text" id="subDesc" placeholder="Ex.: Feira, Celular, Uber, Farmácia..." required />
+        </div>
+
+        <div class="field" id="subAmountField">
+          <label for="subAmount">Valor (R$)</label>
+          <div class="currency-input-wrap">
+            <span class="currency-prefix">R$</span>
+            <input type="text" id="subAmount" inputmode="decimal" placeholder="0,00" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="installment-box">
+            <label class="installment-toggle" for="subInstallmentToggle">
+              <span class="installment-toggle-left">
+                <svg class="ico ico-sm" style="color:var(--blue)" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>Compra parcelada?</span>
+              </span>
+              <input type="checkbox" id="subInstallmentToggle" />
+            </label>
+            <div class="installment-grid hidden" id="subInstallmentInputs">
+              <div class="installment-full">
+                <label for="subPurchaseTotal">Valor total da compra (calcula a parcela mensal)</label>
+                <div class="currency-input-wrap">
+                  <span class="currency-prefix">R$</span>
+                  <input type="text" id="subPurchaseTotal" inputmode="decimal" placeholder="Ex.: 1.000,00" />
+                </div>
+              </div>
+              <div>
+                <label for="subInstTotal">Total de parcelas</label>
+                <input type="number" id="subInstTotal" min="1" max="360" placeholder="Ex.: 10" />
+              </div>
+              <div>
+                <label for="subInstRemaining">Parcelas que faltam</label>
+                <input type="number" id="subInstRemaining" min="0" max="360" placeholder="Ex.: 4" />
+              </div>
+              <div class="installment-calc-box hidden" id="subInstallmentCalcBox"></div>
+              <div class="installment-hint">
+                Ao marcar o cartão como pago, diminui 1 parcela automaticamente.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal('subitemModal')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar subconta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL NEW MONTH -->
   <div class="modal-backdrop" id="monthModal" role="dialog" aria-modal="true" aria-labelledby="monthModalTitle">
     <div class="modal">
@@ -1808,7 +2173,7 @@
     </div>
   </div>
 
-  <!-- MODAL NEW NOTE -->
+  <!-- MODAL NEW / EDIT NOTE -->
   <div class="modal-backdrop" id="noteModal" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
     <div class="modal">
       <div class="modal-header">
@@ -1818,13 +2183,41 @@
         </button>
       </div>
       <form id="noteForm">
+        <input type="hidden" id="editNoteId" />
+        <input type="hidden" id="noteReminderMode" value="none" />
+
         <div class="field">
           <label for="newNoteText">Lembrete ou observação</label>
           <textarea id="newNoteText" placeholder="Ex.: Pagar fatura antes do dia 10..." required></textarea>
         </div>
+
+        <div class="field">
+          <label>Notificação do lembrete</label>
+          <div class="segmented" id="noteReminderSegment">
+            <button type="button" class="seg-btn active" data-val="none">Sem alerta</button>
+            <button type="button" class="seg-btn" data-val="once">Data e hora</button>
+            <button type="button" class="seg-btn" data-val="repeat12h">A cada 12h</button>
+          </div>
+        </div>
+
+        <div class="field hidden" id="noteOnceField">
+          <label for="noteReminderDateTime">Data e horário do lembrete</label>
+          <input type="datetime-local" id="noteReminderDateTime" />
+        </div>
+
+        <div class="field hidden" id="noteRepeatField">
+          <label for="noteRepeatStart">Primeiro aviso (opcional — padrão: daqui a 12h)</label>
+          <input type="datetime-local" id="noteRepeatStart" />
+          <div class="installment-hint" style="margin-top:6px">
+            O sistema enviará alertas <strong>2× por dia (de 12 em 12 horas)</strong> até você cancelar o lembrete.
+          </div>
+        </div>
+
+        <div class="reminder-perm-box hidden" id="reminderPermBox"></div>
+
         <div class="modal-footer">
           <button type="button" class="btn" onclick="closeModal('noteModal')">Cancelar</button>
-          <button type="submit" class="btn btn-primary">Adicionar nota</button>
+          <button type="submit" class="btn btn-primary" id="noteSubmitBtn">Adicionar nota</button>
         </div>
       </form>
     </div>
@@ -2384,8 +2777,41 @@
       return Boolean(searchQuery) || activeFilter !== "all";
     }
 
+    const expandedCards = new Set();
+
+    function isCardItem(item) {
+      return item && item.type !== "income" && (item.status === "card" || item._prevStatus === "card" || (Array.isArray(item.subitems) && item.subitems.length > 0));
+    }
+
+    function getSubitemsSum(item) {
+      if (!item || !Array.isArray(item.subitems)) return 0;
+      const raw = item.subitems.reduce((acc, s) => acc + (Number(s.amount) || 0), 0);
+      return Math.round(raw * 100) / 100;
+    }
+
+    function toggleSubitems(id) {
+      if (expandedCards.has(id)) expandedCards.delete(id);
+      else expandedCards.add(id);
+      render();
+    }
+
+    function applySubitemsSum(id) {
+      const data = currentMonthData();
+      const item = data.items.find(x => x.id === id);
+      if (!item || !Array.isArray(item.subitems) || !item.subitems.length) return;
+      item.autoSumSubitems = true;
+      item.amount = getSubitemsSum(item);
+      saveState();
+      render();
+      showToast(`Valor atualizado para soma das subcontas (${fmtBRL(item.amount)})`);
+    }
+
     function passesFilters(item) {
-      if (searchQuery && !item.desc.toLowerCase().includes(searchQuery)) return false;
+      if (searchQuery) {
+        const matchMain = item.desc.toLowerCase().includes(searchQuery);
+        const matchSub = Array.isArray(item.subitems) && item.subitems.some(s => (s.desc || "").toLowerCase().includes(searchQuery));
+        if (!matchMain && !matchSub) return false;
+      }
       if (activeFilter === "paid") return item.status === "paid";
       if (activeFilter === "pending") return item.status === "pending" || item.status === "card";
       if (activeFilter === "open") return item.amount === null || item.amount === undefined || item.amount === "";
@@ -2447,25 +2873,108 @@
         : "";
 
       const instTag = renderInstallmentTag(item);
+      const subitems = Array.isArray(item.subitems) ? item.subitems : [];
+      const cardCapable = isCardItem(item);
+      const matchSubSearch = searchQuery && subitems.some(s => (s.desc || "").toLowerCase().includes(searchQuery));
+      const isExpanded = subitems.length > 0 && (expandedCards.has(item.id) || matchSubSearch);
 
-      return `
-        <div class="item-row ${!isIncome && isPaid ? "paid" : ""}">
-          <button class="check-btn ${isPaid ? "checked" : ""}" title="${isPaid ? "Desmarcar pagamento" : "Registrar pagamento"}" onclick="togglePaid('${item.id}')">
-            ${isPaid ? ICONS.check : ""}
-          </button>
-          <div class="item-info">
-            <div class="item-desc">${escapeHtml(item.desc)}</div>
-            <div class="item-meta">
-              <span class="tag ${st.cls}">${st.text}</span>
-              ${instTag}
+      let subBtnHtml = "";
+      if (cardCapable) {
+        if (subitems.length > 0) {
+          const arrow = isExpanded ? "▾" : "▸";
+          const lbl = subitems.length === 1 ? "1 subconta" : `${subitems.length} subcontas`;
+          subBtnHtml = `<button type="button" class="subitems-toggle-btn" onclick="toggleSubitems('${item.id}')">${arrow} ${lbl}</button>`;
+        } else {
+          subBtnHtml = `<button type="button" class="subitems-add-pill" onclick="openSubitemModal('${item.id}')">+ Subconta</button>`;
+        }
+      }
+
+      const autoTag = (subitems.length > 0 && item.autoSumSubitems)
+        ? `<span class="tag tag-auto" title="Valor calculado pela soma das subcontas">Auto</span>`
+        : "";
+
+      let subPanelHtml = "";
+      if (isExpanded) {
+        const subSum = getSubitemsSum(item);
+        const parentVal = hasVal ? Number(item.amount) : 0;
+        const diff = Math.round((parentVal - subSum) * 100) / 100;
+
+        let summaryHtml = "";
+        let useSumBtn = "";
+        if (item.autoSumSubitems) {
+          summaryHtml = `<span>Total pelas subcontas: <strong>${fmtBRL(subSum)}</strong></span>`;
+        } else if (!hasVal || parentVal === 0) {
+          summaryHtml = `<span>Soma das subcontas: <strong>${fmtBRL(subSum)}</strong></span>`;
+          useSumBtn = `<button type="button" class="btn btn-sm" onclick="applySubitemsSum('${item.id}')">Usar soma</button>`;
+        } else if (Math.abs(diff) < 0.01) {
+          summaryHtml = `<span class="ok">100% detalhado (${fmtBRL(subSum)})</span>`;
+        } else if (diff > 0) {
+          summaryHtml = `<span>Detalhado <strong>${fmtBRL(subSum)}</strong> de <strong>${fmtBRL(parentVal)}</strong> • faltam <strong>${fmtBRL(diff)}</strong></span>`;
+          useSumBtn = `<button type="button" class="btn btn-sm" onclick="applySubitemsSum('${item.id}')">Usar soma</button>`;
+        } else {
+          summaryHtml = `<span class="warn">Subcontas passam ${fmtBRL(Math.abs(diff))} da fatura (${fmtBRL(subSum)})</span>`;
+          useSumBtn = `<button type="button" class="btn btn-sm" onclick="applySubitemsSum('${item.id}')">Atualizar p/ ${fmtBRL(subSum)}</button>`;
+        }
+
+        const rowsHtml = subitems.map(sub => {
+          const subInstTag = renderInstallmentTag({ ...sub, type: item.type });
+          const subValHtml = (sub.amount !== null && sub.amount !== undefined && sub.amount !== "")
+            ? fmtBRL(sub.amount)
+            : "sem valor";
+          return `
+            <div class="subitem-row">
+              <div class="subitem-info">
+                <div class="subitem-desc">${escapeHtml(sub.desc)}</div>
+                ${subInstTag ? `<div class="subitem-meta">${subInstTag}</div>` : ""}
+              </div>
+              <div class="subitem-right">
+                <span class="subitem-amount">${subValHtml}</span>
+                <div class="subitem-actions">
+                  <button type="button" class="icon-btn" title="Editar subconta" onclick="openSubitemModal('${item.id}', '${sub.id}')">${ICONS.edit}</button>
+                  <button type="button" class="icon-btn del" title="Excluir subconta" onclick="confirmDeleteSubitem('${item.id}', '${sub.id}')">${ICONS.trash}</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        subPanelHtml = `
+          <div class="subitems-panel">
+            ${rowsHtml}
+            <div class="subitems-footer">
+              <div class="subitems-summary">${summaryHtml}</div>
+              <div class="subitems-footer-actions">
+                ${useSumBtn}
+                <button type="button" class="btn btn-sm" onclick="openSubitemModal('${item.id}')">+ Subconta</button>
+              </div>
             </div>
           </div>
-          ${amountHtml}
-          <div class="row-actions">
-            ${swapBtn}
-            <button class="icon-btn" title="Editar" onclick="openItemModal('${item.type}', '${item.id}')">${ICONS.edit}</button>
-            <button class="icon-btn del" title="Excluir" onclick="confirmDeleteItem('${item.id}')">${ICONS.trash}</button>
+        `;
+      }
+
+      return `
+        <div class="item-group">
+          <div class="item-row ${!isIncome && isPaid ? "paid" : ""}">
+            <button class="check-btn ${isPaid ? "checked" : ""}" title="${isPaid ? "Desmarcar pagamento" : "Registrar pagamento"}" onclick="togglePaid('${item.id}')">
+              ${isPaid ? ICONS.check : ""}
+            </button>
+            <div class="item-info">
+              <div class="item-desc">${escapeHtml(item.desc)}</div>
+              <div class="item-meta">
+                <span class="tag ${st.cls}">${st.text}</span>
+                ${instTag}
+                ${autoTag}
+                ${subBtnHtml}
+              </div>
+            </div>
+            ${amountHtml}
+            <div class="row-actions">
+              ${swapBtn}
+              <button class="icon-btn" title="Editar" onclick="openItemModal('${item.type}', '${item.id}')">${ICONS.edit}</button>
+              <button class="icon-btn del" title="Excluir" onclick="confirmDeleteItem('${item.id}')">${ICONS.trash}</button>
+            </div>
           </div>
+          ${subPanelHtml}
         </div>
       `;
     }
@@ -2687,14 +3196,53 @@
 
       // Notes
       const notesEl = document.getElementById("notesList");
+      const nowMs = Date.now();
       notesEl.innerHTML = data.notes.length
-        ? data.notes.map(n => `
-            <div class="note-item">
-              <span>${escapeHtml(n.text)}</span>
-              <button class="icon-btn del" title="Remover nota" onclick="deleteNote('${n.id}')">${ICONS.close}</button>
-            </div>
-          `).join("")
+        ? data.notes.map(n => {
+            const rem = n.reminder;
+            let metaHtml = "";
+            if (rem && rem.mode && rem.mode !== "none") {
+              const isDue = rem.active && rem.nextTriggerAt && nowMs >= rem.nextTriggerAt;
+              if (!rem.active) {
+                metaHtml = `
+                  <div class="note-meta">
+                    <span class="note-badge muted">Lembrete cancelado</span>
+                  </div>
+                `;
+              } else if (rem.mode === "once") {
+                const when = rem.nextTriggerAt ? formatReminderDate(rem.nextTriggerAt) : "";
+                metaHtml = `
+                  <div class="note-meta">
+                    <span class="note-badge ${isDue ? "due" : ""}">🔔 ${isDue ? "Vencido • " : ""}${when}</span>
+                    <button type="button" class="note-cancel-btn" onclick="cancelNoteReminder('${state.currentMonth}', '${n.id}')">Cancelar alerta</button>
+                  </div>
+                `;
+              } else if (rem.mode === "repeat12h") {
+                const nextWhen = rem.nextTriggerAt ? formatReminderDate(rem.nextTriggerAt) : "";
+                metaHtml = `
+                  <div class="note-meta">
+                    <span class="note-badge ${isDue ? "due" : ""}">🔔 A cada 12h${nextWhen ? ` • Próx: ${nextWhen}` : ""}</span>
+                    <button type="button" class="note-cancel-btn" onclick="cancelNoteReminder('${state.currentMonth}', '${n.id}')">Cancelar alerta</button>
+                  </div>
+                `;
+              }
+            }
+            return `
+              <div class="note-item">
+                <div class="note-content">
+                  <div class="note-text">${escapeHtml(n.text)}</div>
+                  ${metaHtml}
+                </div>
+                <div class="note-actions">
+                  <button type="button" class="icon-btn" title="Editar nota/lembrete" onclick="openNoteModal('${n.id}')">${ICONS.edit}</button>
+                  <button type="button" class="icon-btn del" title="Remover nota" onclick="deleteNote('${n.id}')">${ICONS.close}</button>
+                </div>
+              </div>
+            `;
+          }).join("")
         : `<div class="empty-state">Sem anotações neste mês.</div>`;
+
+      checkDueReminders();
     }
 
     // ITEM ACTIONS
@@ -2704,6 +3252,7 @@
       if (!item) return;
 
       const hasInstallments = item.type !== "income" && item.installmentsRemaining !== null && item.installmentsRemaining !== undefined && item.installmentsRemaining !== "";
+      const subitems = Array.isArray(item.subitems) ? item.subitems : [];
 
       if (item.status === "paid") {
         // Desmarcando pagamento
@@ -2713,6 +3262,17 @@
           item.installmentsRemaining = Number(item.installmentsRemaining) + 1;
           item._decrementedOnPay = false;
           showToast(`Pagamento desfeito — faltam ${item.installmentsRemaining}x`);
+        }
+        let restoredSubs = 0;
+        subitems.forEach(sub => {
+          if (sub._decrementedOnPay && sub.installmentsRemaining !== null && sub.installmentsRemaining !== undefined && sub.installmentsRemaining !== "") {
+            sub.installmentsRemaining = Number(sub.installmentsRemaining) + 1;
+            sub._decrementedOnPay = false;
+            restoredSubs++;
+          }
+        });
+        if (!hasInstallments && restoredSubs > 0) {
+          showToast(`Pagamento desfeito — ${restoredSubs} ${restoredSubs === 1 ? "subconta restaurada" : "subcontas restauradas"}`);
         }
       } else {
         // Registrando pagamento
@@ -2730,6 +3290,20 @@
               showToast(`Pagamento registrado — ${s}`);
             }
           }
+        }
+        let decrementedSubs = 0;
+        subitems.forEach(sub => {
+          if (sub.installmentsRemaining !== null && sub.installmentsRemaining !== undefined && sub.installmentsRemaining !== "") {
+            const cur = Number(sub.installmentsRemaining);
+            if (cur > 0) {
+              sub.installmentsRemaining = cur - 1;
+              sub._decrementedOnPay = true;
+              decrementedSubs++;
+            }
+          }
+        });
+        if (!hasInstallments && decrementedSubs > 0) {
+          showToast(`Pagamento registrado — ${decrementedSubs} ${decrementedSubs === 1 ? "parcela atualizada" : "parcelas atualizadas"} nas subcontas`);
         }
       }
 
@@ -2835,27 +3409,55 @@
       const isExpense = type !== "income";
       const field = document.getElementById("installmentField");
       const amountField = document.getElementById("amountField");
+      const autoSumField = document.getElementById("autoSumField");
+      const autoSumToggle = document.getElementById("itemAutoSumToggle");
       const toggle = document.getElementById("itemInstallmentToggle");
       const inputs = document.getElementById("installmentInputs");
       const remInput = document.getElementById("itemInstRemaining");
       const amountLabel = document.getElementById("itemAmountLabel");
 
-      field.classList.toggle("hidden", !isExpense);
+      const editId = document.getElementById("editId").value;
+      const editingItem = editId ? currentMonthData().items.find(x => x.id === editId) : null;
+      const hasSubitems = !!(editingItem && Array.isArray(editingItem.subitems) && editingItem.subitems.length > 0);
+      const showAutoSum = isExpense && hasSubitems;
+      autoSumField.classList.toggle("hidden", !showAutoSum);
+      if (showAutoSum) {
+        const subSum = getSubitemsSum(editingItem);
+        document.getElementById("itemAutoSumLabel").textContent = `Usar soma das subcontas (${fmtBRL(subSum)})`;
+      } else {
+        autoSumToggle.checked = false;
+      }
+
+      const usingAutoSum = showAutoSum && autoSumToggle.checked;
+
+      field.classList.toggle("hidden", !isExpense || usingAutoSum);
       if (!isExpense) {
         toggle.checked = false;
         inputs.classList.add("hidden");
         remInput.required = false;
         amountField.classList.remove("hidden");
         amountLabel.textContent = "Valor — deixe vazio se ainda não souber";
+      } else if (usingAutoSum) {
+        toggle.checked = false;
+        inputs.classList.add("hidden");
+        remInput.required = false;
+        amountField.classList.add("hidden");
       } else {
         const active = toggle.checked;
         inputs.classList.toggle("hidden", !active);
         remInput.required = active;
         amountField.classList.toggle("hidden", active);
-        amountLabel.textContent = "Valor — deixe vazio se ainda não souber";
+        const st = document.getElementById("itemStatus").value;
+        amountLabel.textContent = st === "card"
+          ? "Valor cheio da fatura — ou deixe vazio para usar subcontas"
+          : "Valor — deixe vazio se ainda não souber";
       }
       recalcInstallmentAmount(false);
     }
+
+    document.getElementById("itemAutoSumToggle").addEventListener("change", () => {
+      syncInstallmentUI();
+    });
 
     document.getElementById("itemInstallmentToggle").addEventListener("change", () => {
       const toggle = document.getElementById("itemInstallmentToggle");
@@ -2899,31 +3501,7 @@
       if (!btn) return;
       const val = btn.dataset.val;
       setSegmentValue("statusSegment", "itemStatus", val);
-      const isExpense = document.getElementById("itemType").value !== "income";
-      const toggle = document.getElementById("itemInstallmentToggle");
-      if (isExpense && val === "card") {
-        if (!toggle.checked) {
-          const purchaseEl = document.getElementById("itemPurchaseTotal");
-          const mainAmount = document.getElementById("itemAmount").value.trim();
-          if (!purchaseEl.value.trim() && mainAmount) {
-            purchaseEl.value = mainAmount;
-          }
-          toggle.checked = true;
-          syncInstallmentUI();
-        }
-      } else if (isExpense && toggle.checked) {
-        const hasFilledInstallment =
-          document.getElementById("itemInstTotal").value.trim() ||
-          document.getElementById("itemInstRemaining").value.trim();
-        if (!hasFilledInstallment) {
-          const purchaseVal = document.getElementById("itemPurchaseTotal").value.trim();
-          if (purchaseVal && !document.getElementById("itemAmount").value.trim()) {
-            document.getElementById("itemAmount").value = purchaseVal;
-          }
-          toggle.checked = false;
-          syncInstallmentUI();
-        }
-      }
+      syncInstallmentUI();
     });
 
     function openItemModal(type, id = null) {
@@ -2935,6 +3513,7 @@
       const instRem = document.getElementById("itemInstRemaining");
       const instTot = document.getElementById("itemInstTotal");
       const instPurchase = document.getElementById("itemPurchaseTotal");
+      const autoSumToggle = document.getElementById("itemAutoSumToggle");
 
       if (id) {
         const item = currentMonthData().items.find(x => x.id === id);
@@ -2945,6 +3524,7 @@
           ? String(item.amount).replace(".", ",")
           : "";
         setSegmentValue("statusSegment", "itemStatus", item.status || "pending");
+        autoSumToggle.checked = !!(Array.isArray(item.subitems) && item.subitems.length > 0 && item.autoSumSubitems);
 
         const hasInst = item.type !== "income" && item.installmentsRemaining !== null && item.installmentsRemaining !== undefined && item.installmentsRemaining !== "";
         instToggle.checked = hasInst;
@@ -2975,6 +3555,7 @@
         instRem.value = "";
         instTot.value = "";
         instPurchase.value = "";
+        autoSumToggle.checked = false;
       }
       syncInstallmentUI();
       modal.classList.add("open");
@@ -2988,12 +3569,213 @@
       setTimeout(() => input.focus(), 60);
     }
 
-    function openNoteModal() {
-      const input = document.getElementById("newNoteText");
-      input.value = "";
+    function openNoteModal(noteId = null) {
+      const textEl = document.getElementById("newNoteText");
+      const editIdEl = document.getElementById("editNoteId");
+      const dtOnceEl = document.getElementById("noteReminderDateTime");
+      const dtRepeatEl = document.getElementById("noteRepeatStart");
+      const titleEl = document.getElementById("noteModalTitle");
+      const submitEl = document.getElementById("noteSubmitBtn");
+
+      if (noteId) {
+        const note = currentMonthData().notes.find(n => n.id === noteId);
+        if (!note) return;
+        editIdEl.value = note.id;
+        textEl.value = note.text || "";
+        titleEl.textContent = "Editar anotação / lembrete";
+        submitEl.textContent = "Salvar alterações";
+        const rem = note.reminder;
+        const mode = (rem && rem.active && rem.mode) ? rem.mode : "none";
+        setSegmentValue("noteReminderSegment", "noteReminderMode", mode);
+        dtOnceEl.value = (rem && rem.mode === "once" && rem.scheduledAt)
+          ? rem.scheduledAt
+          : toDateTimeLocalValue(new Date(Date.now() + 60 * 60 * 1000));
+        dtRepeatEl.value = (rem && rem.mode === "repeat12h" && rem.nextTriggerAt)
+          ? toDateTimeLocalValue(new Date(rem.nextTriggerAt))
+          : "";
+      } else {
+        editIdEl.value = "";
+        textEl.value = "";
+        titleEl.textContent = "Nova anotação / lembrete";
+        submitEl.textContent = "Adicionar nota";
+        setSegmentValue("noteReminderSegment", "noteReminderMode", "none");
+        dtOnceEl.value = toDateTimeLocalValue(new Date(Date.now() + 60 * 60 * 1000));
+        dtRepeatEl.value = "";
+      }
+      syncNoteReminderUI();
       document.getElementById("noteModal").classList.add("open");
-      setTimeout(() => input.focus(), 60);
+      setTimeout(() => textEl.focus(), 60);
     }
+
+    // REMINDERS ENGINE (DATA/HORA + REPETIÇÃO 12 EM 12 HORAS)
+    const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
+    const browserNotifiedTriggers = new Map();
+
+    function toDateTimeLocalValue(date) {
+      const pad = n => String(n).padStart(2, "0");
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function formatReminderDate(ts) {
+      const d = new Date(ts);
+      if (isNaN(d.getTime())) return "";
+      const pad = n => String(n).padStart(2, "0");
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} às ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function updateReminderPermUI() {
+      const box = document.getElementById("reminderPermBox");
+      const mode = document.getElementById("noteReminderMode").value;
+      if (!box || mode === "none") {
+        if (box) box.classList.add("hidden");
+        return;
+      }
+      box.classList.remove("hidden", "granted", "denied");
+      if (!("Notification" in window)) {
+        box.innerHTML = `<span>Alertas aparecerão no topo do app (este navegador não suporta notificações nativas).</span>`;
+        return;
+      }
+      if (Notification.permission === "granted") {
+        box.classList.add("granted");
+        box.innerHTML = `<span>✓ Notificações do navegador ativadas + alerta no topo do app.</span>`;
+      } else if (Notification.permission === "denied") {
+        box.classList.add("denied");
+        box.innerHTML = `<span>Notificações bloqueadas no navegador. Os alertas ainda aparecerão no topo do app.</span>`;
+      } else {
+        box.innerHTML = `
+          <span>Ative notificações para receber avisos do navegador além do alerta no app.</span>
+          <button type="button" class="btn btn-sm" onclick="requestBrowserNotificationPermission()">Ativar avisos</button>
+        `;
+      }
+    }
+
+    async function requestBrowserNotificationPermission() {
+      if (!("Notification" in window)) return "unsupported";
+      try {
+        const res = await Notification.requestPermission();
+        updateReminderPermUI();
+        if (res === "granted") showToast("Notificações do navegador ativadas!");
+        return res;
+      } catch {
+        return "denied";
+      }
+    }
+
+    function syncNoteReminderUI() {
+      const mode = document.getElementById("noteReminderMode").value;
+      const onceField = document.getElementById("noteOnceField");
+      const repeatField = document.getElementById("noteRepeatField");
+      const dtOnce = document.getElementById("noteReminderDateTime");
+
+      onceField.classList.toggle("hidden", mode !== "once");
+      repeatField.classList.toggle("hidden", mode !== "repeat12h");
+      dtOnce.required = mode === "once";
+      updateReminderPermUI();
+    }
+
+    document.getElementById("noteReminderSegment").addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      setSegmentValue("noteReminderSegment", "noteReminderMode", btn.dataset.val);
+      syncNoteReminderUI();
+    });
+
+    function acknowledgeReminder(monthKey, noteId) {
+      const m = state && state.months && state.months[monthKey];
+      if (!m) return;
+      const note = (m.notes || []).find(n => n.id === noteId);
+      if (!note || !note.reminder) return;
+      const now = Date.now();
+      note.reminder.lastNotifiedAt = now;
+      if (note.reminder.mode === "repeat12h") {
+        note.reminder.nextTriggerAt = now + TWELVE_HOURS_MS;
+        showToast(`Próximo lembrete agendado para ${formatReminderDate(note.reminder.nextTriggerAt)}`);
+      } else {
+        note.reminder.active = false;
+        showToast("Lembrete concluído");
+      }
+      browserNotifiedTriggers.delete(note.id);
+      saveState();
+      render();
+    }
+
+    function cancelNoteReminder(monthKey, noteId) {
+      const m = state && state.months && state.months[monthKey];
+      if (!m) return;
+      const note = (m.notes || []).find(n => n.id === noteId);
+      if (!note || !note.reminder) return;
+      note.reminder.active = false;
+      browserNotifiedTriggers.delete(note.id);
+      saveState();
+      render();
+      showToast("Lembrete cancelado");
+    }
+
+    function checkDueReminders() {
+      const host = document.getElementById("reminderBannerHost");
+      if (!host) return;
+      if (!state || !state.months) {
+        host.innerHTML = "";
+        return;
+      }
+      const now = Date.now();
+      const dueList = [];
+
+      Object.entries(state.months).forEach(([monthKey, mData]) => {
+        (mData.notes || []).forEach(note => {
+          const rem = note.reminder;
+          if (!rem || !rem.active || rem.mode === "none" || !rem.nextTriggerAt) return;
+          if (now >= rem.nextTriggerAt) {
+            dueList.push({ monthKey, monthLabel: mData.label || "", note });
+
+            // Dispara notificação nativa do navegador 1 vez por ciclo de disparo
+            if ("Notification" in window && Notification.permission === "granted") {
+              if (browserNotifiedTriggers.get(note.id) !== rem.nextTriggerAt) {
+                browserNotifiedTriggers.set(note.id, rem.nextTriggerAt);
+                try {
+                  new Notification("Controle Financeiro — Lembrete", {
+                    body: note.text,
+                    tag: `cf-reminder-${note.id}`
+                  });
+                } catch {}
+              }
+            }
+          }
+        });
+      });
+
+      if (!dueList.length) {
+        host.innerHTML = "";
+        return;
+      }
+
+      host.innerHTML = dueList.map(({ monthKey, monthLabel, note }) => {
+        const isRepeat = note.reminder.mode === "repeat12h";
+        const subText = isRepeat
+          ? `Repete de 12 em 12h até cancelar${monthLabel ? ` • ${escapeHtml(monthLabel)}` : ""}`
+          : `Agendado para ${formatReminderDate(note.reminder.nextTriggerAt)}${monthLabel ? ` • ${escapeHtml(monthLabel)}` : ""}`;
+        const okLabel = isRepeat ? "Ok, lembrar em 12h" : "Ok, ciente";
+        return `
+          <div class="reminder-banner">
+            <div class="reminder-banner-body">
+              <div class="reminder-banner-title">🔔 Lembrete${isRepeat ? " (2× ao dia)" : ""}</div>
+              <div class="reminder-banner-text">${escapeHtml(note.text)}</div>
+              <div class="reminder-banner-sub">${subText}</div>
+            </div>
+            <div class="reminder-banner-actions">
+              <button type="button" class="btn btn-sm" onclick="acknowledgeReminder('${monthKey}', '${note.id}')">${okLabel}</button>
+              <button type="button" class="btn btn-sm btn-danger-solid" onclick="cancelNoteReminder('${monthKey}', '${note.id}')">Cancelar lembrete</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    setInterval(checkDueReminders, 30000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) checkDueReminders();
+    });
+    window.addEventListener("focus", checkDueReminders);
 
     function openConfirmModal(title, message, actionText, onConfirm) {
       document.getElementById("confirmTitle").textContent = title;
@@ -3029,8 +3811,15 @@
       const installmentsRemaining = (instActive && rawRem !== "") ? Math.max(0, parseInt(rawRem, 10)) : null;
       const installmentsTotal = (instActive && rawTot !== "") ? Math.max(1, parseInt(rawTot, 10)) : null;
 
+      const data = currentMonthData();
+      const existingItem = id ? data.items.find(x => x.id === id) : null;
+      const hasSubitems = !!(existingItem && Array.isArray(existingItem.subitems) && existingItem.subitems.length > 0);
+      const useAutoSum = isExpense && hasSubitems && document.getElementById("itemAutoSumToggle").checked;
+
       let finalAmount = amount;
-      if (instActive && purchaseTotal !== null && purchaseTotal > 0) {
+      if (useAutoSum) {
+        finalAmount = getSubitemsSum(existingItem);
+      } else if (instActive && purchaseTotal !== null && purchaseTotal > 0) {
         const divisor = (installmentsTotal && installmentsTotal > 0)
           ? installmentsTotal
           : ((installmentsRemaining && installmentsRemaining > 0) ? installmentsRemaining : 1);
@@ -3039,18 +3828,17 @@
       if (finalAmount === null && status === "pending") status = "open";
 
       if (!desc) return;
-      const data = currentMonthData();
       if (id) {
-        const item = data.items.find(x => x.id === id);
-        if (item) {
-          item.type = type;
-          item.desc = desc;
-          item.amount = finalAmount;
-          item.status = status;
-          item.installmentsRemaining = installmentsRemaining;
-          item.installmentsTotal = installmentsTotal;
-          item.purchaseTotal = purchaseTotal;
-          if (!instActive) item._decrementedOnPay = false;
+        if (existingItem) {
+          existingItem.type = type;
+          existingItem.desc = desc;
+          existingItem.amount = finalAmount;
+          existingItem.status = status;
+          existingItem.autoSumSubitems = useAutoSum;
+          existingItem.installmentsRemaining = useAutoSum ? null : installmentsRemaining;
+          existingItem.installmentsTotal = useAutoSum ? null : installmentsTotal;
+          existingItem.purchaseTotal = useAutoSum ? null : purchaseTotal;
+          if (!instActive || useAutoSum) existingItem._decrementedOnPay = false;
         }
         showToast("Lançamento atualizado");
       } else {
@@ -3063,12 +3851,213 @@
           installmentsRemaining,
           installmentsTotal,
           purchaseTotal,
+          subitems: [],
+          autoSumSubitems: false,
           _decrementedOnPay: false
         });
         showToast("Lançamento adicionado");
       }
       saveState();
       closeModal("itemModal");
+      render();
+    });
+
+    // SUBITEMS (SUBCONTAS DE CARTÃO)
+    function recalcSubInstallmentAmount(fromTotalInput = false) {
+      const toggle = document.getElementById("subInstallmentToggle");
+      const calcBox = document.getElementById("subInstallmentCalcBox");
+      if (!toggle.checked) {
+        calcBox.classList.add("hidden");
+        return;
+      }
+      const purchaseTotal = parseBRL(document.getElementById("subPurchaseTotal").value);
+      const tot = parseInt(document.getElementById("subInstTotal").value, 10);
+      const rem = parseInt(document.getElementById("subInstRemaining").value, 10);
+      const divisor = (Number.isFinite(tot) && tot > 0) ? tot : ((Number.isFinite(rem) && rem > 0) ? rem : null);
+
+      if (purchaseTotal !== null && purchaseTotal > 0 && divisor) {
+        const perInstallment = Math.round((purchaseTotal / divisor) * 100) / 100;
+        document.getElementById("subAmount").value = perInstallment.toFixed(2).replace(".", ",");
+        const remainingTotal = (Number.isFinite(rem) && rem >= 0) ? perInstallment * rem : null;
+        calcBox.innerHTML = `
+          <span>Parcela calculada: <strong>${divisor}× de ${fmtBRL(perInstallment)}</strong></span>
+          ${remainingTotal !== null ? `<span style="color:var(--muted)">Restam <strong>${fmtBRL(remainingTotal)}</strong></span>` : ""}
+        `;
+        calcBox.classList.remove("hidden");
+        return;
+      }
+      calcBox.classList.add("hidden");
+    }
+
+    function syncSubInstallmentUI() {
+      const toggle = document.getElementById("subInstallmentToggle");
+      const inputs = document.getElementById("subInstallmentInputs");
+      const amountField = document.getElementById("subAmountField");
+      const remInput = document.getElementById("subInstRemaining");
+      const active = toggle.checked;
+      inputs.classList.toggle("hidden", !active);
+      amountField.classList.toggle("hidden", active);
+      remInput.required = active;
+      recalcSubInstallmentAmount(false);
+    }
+
+    document.getElementById("subInstallmentToggle").addEventListener("change", () => {
+      const toggle = document.getElementById("subInstallmentToggle");
+      if (toggle.checked) {
+        const purchaseEl = document.getElementById("subPurchaseTotal");
+        const mainAmount = document.getElementById("subAmount").value.trim();
+        if (!purchaseEl.value.trim() && mainAmount) {
+          purchaseEl.value = mainAmount;
+        }
+      }
+      syncSubInstallmentUI();
+      if (toggle.checked) {
+        setTimeout(() => document.getElementById("subPurchaseTotal").focus(), 40);
+      }
+    });
+
+    document.getElementById("subPurchaseTotal").addEventListener("input", () => recalcSubInstallmentAmount(true));
+    document.getElementById("subInstTotal").addEventListener("input", (e) => {
+      const remEl = document.getElementById("subInstRemaining");
+      if (!remEl.value.trim() && e.target.value.trim()) {
+        remEl.value = e.target.value;
+      }
+      recalcSubInstallmentAmount(true);
+    });
+    document.getElementById("subInstRemaining").addEventListener("input", () => recalcSubInstallmentAmount(false));
+
+    function openSubitemModal(parentId, subId = null) {
+      const item = currentMonthData().items.find(x => x.id === parentId);
+      if (!item) return;
+      document.getElementById("subParentId").value = parentId;
+      document.getElementById("subEditId").value = subId || "";
+
+      const toggle = document.getElementById("subInstallmentToggle");
+      const remEl = document.getElementById("subInstRemaining");
+      const totEl = document.getElementById("subInstTotal");
+      const purEl = document.getElementById("subPurchaseTotal");
+
+      if (subId && Array.isArray(item.subitems)) {
+        const sub = item.subitems.find(s => s.id === subId);
+        if (!sub) return;
+        document.getElementById("subitemModalTitle").textContent = `Editar subconta — ${item.desc}`;
+        document.getElementById("subDesc").value = sub.desc || "";
+        document.getElementById("subAmount").value = sub.amount !== null && sub.amount !== undefined
+          ? String(sub.amount).replace(".", ",")
+          : "";
+        const hasInst = sub.installmentsRemaining !== null && sub.installmentsRemaining !== undefined && sub.installmentsRemaining !== "";
+        toggle.checked = hasInst;
+        remEl.value = hasInst ? String(sub.installmentsRemaining) : "";
+        totEl.value = (hasInst && sub.installmentsTotal) ? String(sub.installmentsTotal) : "";
+        if (hasInst) {
+          if (sub.purchaseTotal) {
+            purEl.value = String(sub.purchaseTotal).replace(".", ",");
+          } else if (sub.amount && Number(sub.amount) > 0) {
+            const div = Number(sub.installmentsTotal) > 0 ? Number(sub.installmentsTotal) : (Number(sub.installmentsRemaining) > 0 ? Number(sub.installmentsRemaining) : 1);
+            purEl.value = (Math.round(Number(sub.amount) * div * 100) / 100).toFixed(2).replace(".", ",");
+          } else {
+            purEl.value = "";
+          }
+        } else {
+          purEl.value = "";
+        }
+      } else {
+        document.getElementById("subitemModalTitle").textContent = `Nova subconta — ${item.desc}`;
+        document.getElementById("subDesc").value = "";
+        document.getElementById("subAmount").value = "";
+        toggle.checked = false;
+        remEl.value = "";
+        totEl.value = "";
+        purEl.value = "";
+      }
+      syncSubInstallmentUI();
+      document.getElementById("subitemModal").classList.add("open");
+      setTimeout(() => document.getElementById("subDesc").focus(), 60);
+    }
+
+    function confirmDeleteSubitem(parentId, subId) {
+      const item = currentMonthData().items.find(x => x.id === parentId);
+      if (!item || !Array.isArray(item.subitems)) return;
+      const sub = item.subitems.find(s => s.id === subId);
+      if (!sub) return;
+      openConfirmModal(
+        "Remover subconta",
+        `Remover "${sub.desc}" de "${item.desc}"?`,
+        "Remover",
+        () => {
+          item.subitems = item.subitems.filter(s => s.id !== subId);
+          if (item.autoSumSubitems) {
+            item.amount = item.subitems.length ? getSubitemsSum(item) : 0;
+          }
+          saveState();
+          render();
+          showToast("Subconta removida");
+        }
+      );
+    }
+
+    document.getElementById("subitemForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const parentId = document.getElementById("subParentId").value;
+      const subId = document.getElementById("subEditId").value;
+      const desc = document.getElementById("subDesc").value.trim();
+      if (!desc) return;
+
+      const item = currentMonthData().items.find(x => x.id === parentId);
+      if (!item) return;
+      if (!Array.isArray(item.subitems)) item.subitems = [];
+
+      const instActive = document.getElementById("subInstallmentToggle").checked;
+      const rawRem = document.getElementById("subInstRemaining").value.trim();
+      const rawTot = document.getElementById("subInstTotal").value.trim();
+      const purchaseTotal = instActive ? parseBRL(document.getElementById("subPurchaseTotal").value) : null;
+      const installmentsRemaining = (instActive && rawRem !== "") ? Math.max(0, parseInt(rawRem, 10)) : null;
+      const installmentsTotal = (instActive && rawTot !== "") ? Math.max(1, parseInt(rawTot, 10)) : null;
+
+      let finalAmount = parseBRL(document.getElementById("subAmount").value);
+      if (instActive && purchaseTotal !== null && purchaseTotal > 0) {
+        const divisor = (installmentsTotal && installmentsTotal > 0)
+          ? installmentsTotal
+          : ((installmentsRemaining && installmentsRemaining > 0) ? installmentsRemaining : 1);
+        finalAmount = Math.round((purchaseTotal / divisor) * 100) / 100;
+      }
+
+      const wasEmpty = item.subitems.length === 0;
+      if (subId) {
+        const sub = item.subitems.find(s => s.id === subId);
+        if (sub) {
+          sub.desc = desc;
+          sub.amount = finalAmount;
+          sub.purchaseTotal = purchaseTotal;
+          sub.installmentsTotal = installmentsTotal;
+          sub.installmentsRemaining = installmentsRemaining;
+          if (!instActive) sub._decrementedOnPay = false;
+        }
+        showToast("Subconta atualizada");
+      } else {
+        item.subitems.push({
+          id: uid(),
+          desc,
+          amount: finalAmount,
+          purchaseTotal,
+          installmentsTotal,
+          installmentsRemaining,
+          _decrementedOnPay: false
+        });
+        // Modo híbrido: se o cartão estava sem valor (vazio ou 0), ativa soma automática; se já tinha valor cheio, preserva o valor manual!
+        if (wasEmpty && (item.amount === null || item.amount === undefined || Number(item.amount) === 0)) {
+          item.autoSumSubitems = true;
+        }
+        showToast("Subconta adicionada");
+      }
+
+      if (item.autoSumSubitems) {
+        item.amount = getSubitemsSum(item);
+      }
+
+      expandedCards.add(item.id);
+      saveState();
+      closeModal("subitemModal");
       render();
     });
 
@@ -3081,14 +4070,26 @@
       copy.label = label;
       copy.items = copy.items
         .filter(i => !(i.type !== "income" && i.installmentsRemaining !== null && i.installmentsRemaining !== undefined && Number(i.installmentsRemaining) <= 0))
-        .map(i => ({
-          ...i,
-          id: uid(),
-          _decrementedOnPay: false,
-          status: i.type === "income"
-            ? "pending"
-            : (i.amount === null ? "open" : (i._prevStatus === "card" || i.status === "card" ? "card" : "pending"))
-        }));
+        .map(i => {
+          const nextSubs = Array.isArray(i.subitems)
+            ? i.subitems
+                .filter(s => !(s.installmentsRemaining !== null && s.installmentsRemaining !== undefined && Number(s.installmentsRemaining) <= 0))
+                .map(s => ({ ...s, id: uid(), _decrementedOnPay: false }))
+            : [];
+          const nextAmount = (i.autoSumSubitems && nextSubs.length)
+            ? Math.round(nextSubs.reduce((acc, s) => acc + (Number(s.amount) || 0), 0) * 100) / 100
+            : i.amount;
+          return {
+            ...i,
+            id: uid(),
+            amount: nextAmount,
+            subitems: nextSubs,
+            _decrementedOnPay: false,
+            status: i.type === "income"
+              ? "pending"
+              : (nextAmount === null ? "open" : (i._prevStatus === "card" || i.status === "card" ? "card" : "pending"))
+          };
+        });
       state.months[key] = copy;
       state.currentMonth = key;
       saveState();
@@ -3097,15 +4098,68 @@
       showToast(`Mês "${copy.label}" criado!`);
     });
 
-    document.getElementById("noteForm").addEventListener("submit", (e) => {
+    document.getElementById("noteForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const txt = document.getElementById("newNoteText").value.trim();
       if (!txt) return;
-      currentMonthData().notes.push({ id: uid(), text: txt });
+
+      const editId = document.getElementById("editNoteId").value;
+      const mode = document.getElementById("noteReminderMode").value;
+      let reminder = null;
+
+      if (mode === "once") {
+        const dtStr = document.getElementById("noteReminderDateTime").value;
+        const ts = dtStr ? new Date(dtStr).getTime() : NaN;
+        if (!Number.isFinite(ts)) {
+          showToast("Informe uma data e horário válidos para o lembrete.");
+          return;
+        }
+        reminder = {
+          mode: "once",
+          scheduledAt: dtStr,
+          active: true,
+          lastNotifiedAt: null,
+          nextTriggerAt: ts
+        };
+      } else if (mode === "repeat12h") {
+        const startStr = document.getElementById("noteRepeatStart").value;
+        const startTs = startStr ? new Date(startStr).getTime() : (Date.now() + TWELVE_HOURS_MS);
+        reminder = {
+          mode: "repeat12h",
+          scheduledAt: startStr || null,
+          active: true,
+          lastNotifiedAt: null,
+          nextTriggerAt: Number.isFinite(startTs) ? startTs : (Date.now() + TWELVE_HOURS_MS)
+        };
+      }
+
+      if (reminder && "Notification" in window && Notification.permission === "default") {
+        requestBrowserNotificationPermission();
+      }
+
+      const notes = currentMonthData().notes;
+      if (editId) {
+        const existing = notes.find(n => n.id === editId);
+        if (existing) {
+          existing.text = txt;
+          existing.reminder = reminder;
+          browserNotifiedTriggers.delete(existing.id);
+        }
+        showToast(reminder ? "Lembrete atualizado" : "Anotação atualizada");
+      } else {
+        notes.push({ id: uid(), text: txt, reminder });
+        showToast(
+          mode === "repeat12h"
+            ? "Lembrete criado (aviso a cada 12h até cancelar)"
+            : mode === "once"
+              ? "Lembrete agendado!"
+              : "Anotação adicionada"
+        );
+      }
+
       saveState();
       closeModal("noteModal");
       render();
-      showToast("Anotação adicionada");
     });
 
     function updateInvestPreview(pctVal) {
@@ -3162,7 +4216,7 @@
     });
 
     // BACKDROP CLICK & ESC TO CLOSE MODALS
-    ["itemModal", "monthModal", "noteModal", "investModal", "confirmModal"].forEach(id => {
+    ["itemModal", "subitemModal", "monthModal", "noteModal", "investModal", "confirmModal"].forEach(id => {
       document.getElementById(id).addEventListener("click", (e) => {
         if (e.target.id === id) closeModal(id);
       });
@@ -3170,7 +4224,7 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        ["itemModal", "monthModal", "noteModal", "investModal", "confirmModal"].forEach(closeModal);
+        ["itemModal", "subitemModal", "monthModal", "noteModal", "investModal", "confirmModal"].forEach(closeModal);
         closeMoreMenu();
       }
     });
