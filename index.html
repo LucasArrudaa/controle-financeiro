@@ -1148,6 +1148,34 @@
       flex-wrap: wrap;
       gap: 6px;
     }
+    .sub-context-box {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+    .sub-context-box strong { color: var(--text); font-variant-numeric: tabular-nums; }
+    .sub-preview-line {
+      font-size: 0.75rem;
+      color: var(--emerald);
+      font-weight: 600;
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .modal-alert {
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      margin-bottom: 12px;
+      background: var(--rose-soft);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      color: var(--rose);
+    }
 
     .installment-box {
       padding: 11px 12px;
@@ -2021,16 +2049,7 @@
           <input type="text" id="itemDesc" placeholder="Ex.: Aluguel, Salário, Nubank..." required />
         </div>
 
-        <div class="field hidden" id="autoSumField">
-          <div class="installment-box">
-            <label class="installment-toggle" for="itemAutoSumToggle">
-              <span class="installment-toggle-left">
-                <span id="itemAutoSumLabel">Calcular valor pela soma das subcontas</span>
-              </span>
-              <input type="checkbox" id="itemAutoSumToggle" />
-            </label>
-          </div>
-        </div>
+        <div class="modal-alert hidden" id="itemFormAlert"></div>
 
         <div class="field" id="amountField">
           <label for="itemAmount" id="itemAmountLabel">Valor — deixe vazio se ainda não souber</label>
@@ -2094,6 +2113,9 @@
         <input type="hidden" id="subParentId" />
         <input type="hidden" id="subEditId" />
 
+        <div class="sub-context-box" id="subContextInfo"></div>
+        <div class="modal-alert hidden" id="subFormAlert"></div>
+
         <div class="field">
           <label for="subDesc">Descrição da subconta</label>
           <input type="text" id="subDesc" placeholder="Ex.: Feira, Celular, Uber, Farmácia..." required />
@@ -2140,9 +2162,24 @@
           </div>
         </div>
 
+        <div class="field" id="subAddToTotalField">
+          <div class="installment-box">
+            <label class="installment-toggle" for="subAddToTotalToggle">
+              <span class="installment-toggle-left">
+                <span id="subAddToTotalLabel">Somar à fatura atual (compra nova)</span>
+              </span>
+              <input type="checkbox" id="subAddToTotalToggle" />
+            </label>
+            <div class="installment-hint" id="subAddToTotalHint" style="margin-top:6px">
+              Desmarcado: apenas detalha o valor cheio já lançado na fatura.
+            </div>
+            <div class="sub-preview-line hidden" id="subAddPreview"></div>
+          </div>
+        </div>
+
         <div class="modal-footer">
           <button type="button" class="btn" onclick="closeModal('subitemModal')">Cancelar</button>
-          <button type="submit" class="btn btn-primary">Salvar subconta</button>
+          <button type="submit" class="btn btn-primary" id="subSubmitBtn">Salvar subconta</button>
         </div>
       </form>
     </div>
@@ -2795,17 +2832,6 @@
       render();
     }
 
-    function applySubitemsSum(id) {
-      const data = currentMonthData();
-      const item = data.items.find(x => x.id === id);
-      if (!item || !Array.isArray(item.subitems) || !item.subitems.length) return;
-      item.autoSumSubitems = true;
-      item.amount = getSubitemsSum(item);
-      saveState();
-      render();
-      showToast(`Valor atualizado para soma das subcontas (${fmtBRL(item.amount)})`);
-    }
-
     function passesFilters(item) {
       if (searchQuery) {
         const matchMain = item.desc.toLowerCase().includes(searchQuery);
@@ -2889,10 +2915,6 @@
         }
       }
 
-      const autoTag = (subitems.length > 0 && item.autoSumSubitems)
-        ? `<span class="tag tag-auto" title="Valor calculado pela soma das subcontas">Auto</span>`
-        : "";
-
       let subPanelHtml = "";
       if (isExpanded) {
         const subSum = getSubitemsSum(item);
@@ -2900,20 +2922,14 @@
         const diff = Math.round((parentVal - subSum) * 100) / 100;
 
         let summaryHtml = "";
-        let useSumBtn = "";
-        if (item.autoSumSubitems) {
-          summaryHtml = `<span>Total pelas subcontas: <strong>${fmtBRL(subSum)}</strong></span>`;
-        } else if (!hasVal || parentVal === 0) {
+        if (!hasVal || parentVal === 0) {
           summaryHtml = `<span>Soma das subcontas: <strong>${fmtBRL(subSum)}</strong></span>`;
-          useSumBtn = `<button type="button" class="btn btn-sm" onclick="applySubitemsSum('${item.id}')">Usar soma</button>`;
         } else if (Math.abs(diff) < 0.01) {
           summaryHtml = `<span class="ok">100% detalhado (${fmtBRL(subSum)})</span>`;
         } else if (diff > 0) {
           summaryHtml = `<span>Detalhado <strong>${fmtBRL(subSum)}</strong> de <strong>${fmtBRL(parentVal)}</strong> • faltam <strong>${fmtBRL(diff)}</strong></span>`;
-          useSumBtn = `<button type="button" class="btn btn-sm" onclick="applySubitemsSum('${item.id}')">Usar soma</button>`;
         } else {
-          summaryHtml = `<span class="warn">Subcontas passam ${fmtBRL(Math.abs(diff))} da fatura (${fmtBRL(subSum)})</span>`;
-          useSumBtn = `<button type="button" class="btn btn-sm" onclick="applySubitemsSum('${item.id}')">Atualizar p/ ${fmtBRL(subSum)}</button>`;
+          summaryHtml = `<span class="warn">Subcontas (${fmtBRL(subSum)}) passam ${fmtBRL(Math.abs(diff))} da fatura</span>`;
         }
 
         const rowsHtml = subitems.map(sub => {
@@ -2944,7 +2960,6 @@
             <div class="subitems-footer">
               <div class="subitems-summary">${summaryHtml}</div>
               <div class="subitems-footer-actions">
-                ${useSumBtn}
                 <button type="button" class="btn btn-sm" onclick="openSubitemModal('${item.id}')">+ Subconta</button>
               </div>
             </div>
@@ -2963,7 +2978,6 @@
               <div class="item-meta">
                 <span class="tag ${st.cls}">${st.text}</span>
                 ${instTag}
-                ${autoTag}
                 ${subBtnHtml}
               </div>
             </div>
@@ -3409,39 +3423,18 @@
       const isExpense = type !== "income";
       const field = document.getElementById("installmentField");
       const amountField = document.getElementById("amountField");
-      const autoSumField = document.getElementById("autoSumField");
-      const autoSumToggle = document.getElementById("itemAutoSumToggle");
       const toggle = document.getElementById("itemInstallmentToggle");
       const inputs = document.getElementById("installmentInputs");
       const remInput = document.getElementById("itemInstRemaining");
       const amountLabel = document.getElementById("itemAmountLabel");
 
-      const editId = document.getElementById("editId").value;
-      const editingItem = editId ? currentMonthData().items.find(x => x.id === editId) : null;
-      const hasSubitems = !!(editingItem && Array.isArray(editingItem.subitems) && editingItem.subitems.length > 0);
-      const showAutoSum = isExpense && hasSubitems;
-      autoSumField.classList.toggle("hidden", !showAutoSum);
-      if (showAutoSum) {
-        const subSum = getSubitemsSum(editingItem);
-        document.getElementById("itemAutoSumLabel").textContent = `Usar soma das subcontas (${fmtBRL(subSum)})`;
-      } else {
-        autoSumToggle.checked = false;
-      }
-
-      const usingAutoSum = showAutoSum && autoSumToggle.checked;
-
-      field.classList.toggle("hidden", !isExpense || usingAutoSum);
+      field.classList.toggle("hidden", !isExpense);
       if (!isExpense) {
         toggle.checked = false;
         inputs.classList.add("hidden");
         remInput.required = false;
         amountField.classList.remove("hidden");
         amountLabel.textContent = "Valor — deixe vazio se ainda não souber";
-      } else if (usingAutoSum) {
-        toggle.checked = false;
-        inputs.classList.add("hidden");
-        remInput.required = false;
-        amountField.classList.add("hidden");
       } else {
         const active = toggle.checked;
         inputs.classList.toggle("hidden", !active);
@@ -3449,15 +3442,11 @@
         amountField.classList.toggle("hidden", active);
         const st = document.getElementById("itemStatus").value;
         amountLabel.textContent = st === "card"
-          ? "Valor cheio da fatura — ou deixe vazio para usar subcontas"
+          ? "Valor cheio da fatura — ou deixe vazio para somar via subcontas"
           : "Valor — deixe vazio se ainda não souber";
       }
       recalcInstallmentAmount(false);
     }
-
-    document.getElementById("itemAutoSumToggle").addEventListener("change", () => {
-      syncInstallmentUI();
-    });
 
     document.getElementById("itemInstallmentToggle").addEventListener("change", () => {
       const toggle = document.getElementById("itemInstallmentToggle");
@@ -3513,7 +3502,9 @@
       const instRem = document.getElementById("itemInstRemaining");
       const instTot = document.getElementById("itemInstTotal");
       const instPurchase = document.getElementById("itemPurchaseTotal");
-      const autoSumToggle = document.getElementById("itemAutoSumToggle");
+      const itemAlert = document.getElementById("itemFormAlert");
+      itemAlert.classList.add("hidden");
+      itemAlert.textContent = "";
 
       if (id) {
         const item = currentMonthData().items.find(x => x.id === id);
@@ -3524,7 +3515,6 @@
           ? String(item.amount).replace(".", ",")
           : "";
         setSegmentValue("statusSegment", "itemStatus", item.status || "pending");
-        autoSumToggle.checked = !!(Array.isArray(item.subitems) && item.subitems.length > 0 && item.autoSumSubitems);
 
         const hasInst = item.type !== "income" && item.installmentsRemaining !== null && item.installmentsRemaining !== undefined && item.installmentsRemaining !== "";
         instToggle.checked = hasInst;
@@ -3555,7 +3545,6 @@
         instRem.value = "";
         instTot.value = "";
         instPurchase.value = "";
-        autoSumToggle.checked = false;
       }
       syncInstallmentUI();
       modal.classList.add("open");
@@ -3813,18 +3802,28 @@
 
       const data = currentMonthData();
       const existingItem = id ? data.items.find(x => x.id === id) : null;
-      const hasSubitems = !!(existingItem && Array.isArray(existingItem.subitems) && existingItem.subitems.length > 0);
-      const useAutoSum = isExpense && hasSubitems && document.getElementById("itemAutoSumToggle").checked;
+      const itemAlert = document.getElementById("itemFormAlert");
+      itemAlert.classList.add("hidden");
+      itemAlert.textContent = "";
 
       let finalAmount = amount;
-      if (useAutoSum) {
-        finalAmount = getSubitemsSum(existingItem);
-      } else if (instActive && purchaseTotal !== null && purchaseTotal > 0) {
+      if (instActive && purchaseTotal !== null && purchaseTotal > 0) {
         const divisor = (installmentsTotal && installmentsTotal > 0)
           ? installmentsTotal
           : ((installmentsRemaining && installmentsRemaining > 0) ? installmentsRemaining : 1);
         finalAmount = Math.round((purchaseTotal / divisor) * 100) / 100;
       }
+
+      // Bloqueia reduzir a fatura cheia abaixo da soma das subcontas já cadastradas
+      if (existingItem && Array.isArray(existingItem.subitems) && existingItem.subitems.length > 0) {
+        const subSum = getSubitemsSum(existingItem);
+        if (subSum > 0 && (finalAmount === null || finalAmount < subSum - 0.001)) {
+          itemAlert.textContent = `O valor da fatura não pode ser menor que a soma das subcontas (${fmtBRL(subSum)}).`;
+          itemAlert.classList.remove("hidden");
+          return;
+        }
+      }
+
       if (finalAmount === null && status === "pending") status = "open";
 
       if (!desc) return;
@@ -3834,11 +3833,11 @@
           existingItem.desc = desc;
           existingItem.amount = finalAmount;
           existingItem.status = status;
-          existingItem.autoSumSubitems = useAutoSum;
-          existingItem.installmentsRemaining = useAutoSum ? null : installmentsRemaining;
-          existingItem.installmentsTotal = useAutoSum ? null : installmentsTotal;
-          existingItem.purchaseTotal = useAutoSum ? null : purchaseTotal;
-          if (!instActive || useAutoSum) existingItem._decrementedOnPay = false;
+          existingItem.autoSumSubitems = false;
+          existingItem.installmentsRemaining = installmentsRemaining;
+          existingItem.installmentsTotal = installmentsTotal;
+          existingItem.purchaseTotal = purchaseTotal;
+          if (!instActive) existingItem._decrementedOnPay = false;
         }
         showToast("Lançamento atualizado");
       } else {
@@ -3863,11 +3862,87 @@
     });
 
     // SUBITEMS (SUBCONTAS DE CARTÃO)
+    function getSubitemCurrentAmount() {
+      const instActive = document.getElementById("subInstallmentToggle").checked;
+      if (instActive) {
+        const purchaseTotal = parseBRL(document.getElementById("subPurchaseTotal").value);
+        const tot = parseInt(document.getElementById("subInstTotal").value, 10);
+        const rem = parseInt(document.getElementById("subInstRemaining").value, 10);
+        const divisor = (Number.isFinite(tot) && tot > 0) ? tot : ((Number.isFinite(rem) && rem > 0) ? rem : null);
+        if (purchaseTotal !== null && purchaseTotal > 0 && divisor) {
+          return Math.round((purchaseTotal / divisor) * 100) / 100;
+        }
+      }
+      return parseBRL(document.getElementById("subAmount").value);
+    }
+
+    function updateSubitemValidation() {
+      const parentId = document.getElementById("subParentId").value;
+      const subId = document.getElementById("subEditId").value;
+      const item = currentMonthData().items.find(x => x.id === parentId);
+      const ctxEl = document.getElementById("subContextInfo");
+      const alertEl = document.getElementById("subFormAlert");
+      const addToggle = document.getElementById("subAddToTotalToggle");
+      const previewEl = document.getElementById("subAddPreview");
+      const submitBtn = document.getElementById("subSubmitBtn");
+      if (!item) return { valid: false };
+
+      const parentVal = (item.amount !== null && item.amount !== undefined && item.amount !== "") ? Number(item.amount) : 0;
+      const existingSubs = Array.isArray(item.subitems) ? item.subitems : [];
+      const editingSub = subId ? existingSubs.find(s => s.id === subId) : null;
+      const oldSubVal = editingSub ? (Number(editingSub.amount) || 0) : 0;
+      const otherSubsSum = Math.round(
+        existingSubs
+          .filter(s => s.id !== subId)
+          .reduce((acc, s) => acc + (Number(s.amount) || 0), 0) * 100
+      ) / 100;
+
+      const available = Math.max(0, Math.round((parentVal - otherSubsSum) * 100) / 100);
+      if (parentVal > 0) {
+        ctxEl.innerHTML = `Fatura atual: <strong>${fmtBRL(parentVal)}</strong> • Disponível p/ detalhar: <strong>${fmtBRL(available)}</strong>`;
+      } else {
+        ctxEl.innerHTML = `Fatura atual: <strong>sem valor</strong> — o valor desta subconta será somado à fatura.`;
+      }
+
+      const subVal = getSubitemCurrentAmount() || 0;
+      const addToTotal = addToggle.checked;
+
+      // Calcula prévia quando marcar "Somar à fatura atual"
+      if (addToTotal && subVal > 0) {
+        const delta = subId ? Math.max(0, Math.round((subVal - oldSubVal) * 100) / 100) : subVal;
+        const newParentVal = Math.round((parentVal + delta) * 100) / 100;
+        if (delta > 0) {
+          previewEl.textContent = `Fatura vai de ${fmtBRL(parentVal)} → ${fmtBRL(newParentVal)} (+ ${fmtBRL(delta)})`;
+          previewEl.classList.remove("hidden");
+        } else {
+          previewEl.classList.add("hidden");
+        }
+      } else {
+        previewEl.classList.add("hidden");
+      }
+
+      // Validação: bloqueia se NÃO vai somar à fatura e ultrapassa o valor cheio
+      const projectedSubSum = Math.round((otherSubsSum + subVal) * 100) / 100;
+      if (!addToTotal && subVal > 0 && projectedSubSum > parentVal + 0.001) {
+        const excess = Math.round((projectedSubSum - parentVal) * 100) / 100;
+        alertEl.textContent = `Passa ${fmtBRL(excess)} do valor cheio da fatura (${fmtBRL(parentVal)}). Reduza o valor ou marque "Somar à fatura atual".`;
+        alertEl.classList.remove("hidden");
+        submitBtn.disabled = true;
+        return { valid: false, excess, parentVal, otherSubsSum, oldSubVal };
+      }
+
+      alertEl.classList.add("hidden");
+      alertEl.textContent = "";
+      submitBtn.disabled = false;
+      return { valid: true, parentVal, otherSubsSum, oldSubVal };
+    }
+
     function recalcSubInstallmentAmount(fromTotalInput = false) {
       const toggle = document.getElementById("subInstallmentToggle");
       const calcBox = document.getElementById("subInstallmentCalcBox");
       if (!toggle.checked) {
         calcBox.classList.add("hidden");
+        updateSubitemValidation();
         return;
       }
       const purchaseTotal = parseBRL(document.getElementById("subPurchaseTotal").value);
@@ -3884,9 +3959,11 @@
           ${remainingTotal !== null ? `<span style="color:var(--muted)">Restam <strong>${fmtBRL(remainingTotal)}</strong></span>` : ""}
         `;
         calcBox.classList.remove("hidden");
+        updateSubitemValidation();
         return;
       }
       calcBox.classList.add("hidden");
+      updateSubitemValidation();
     }
 
     function syncSubInstallmentUI() {
@@ -3916,6 +3993,8 @@
       }
     });
 
+    document.getElementById("subAmount").addEventListener("input", () => updateSubitemValidation());
+    document.getElementById("subAddToTotalToggle").addEventListener("change", () => updateSubitemValidation());
     document.getElementById("subPurchaseTotal").addEventListener("input", () => recalcSubInstallmentAmount(true));
     document.getElementById("subInstTotal").addEventListener("input", (e) => {
       const remEl = document.getElementById("subInstRemaining");
@@ -3936,6 +4015,11 @@
       const remEl = document.getElementById("subInstRemaining");
       const totEl = document.getElementById("subInstTotal");
       const purEl = document.getElementById("subPurchaseTotal");
+      const addToggle = document.getElementById("subAddToTotalToggle");
+      const addLabel = document.getElementById("subAddToTotalLabel");
+      const addHint = document.getElementById("subAddToTotalHint");
+
+      const parentVal = (item.amount !== null && item.amount !== undefined && item.amount !== "") ? Number(item.amount) : 0;
 
       if (subId && Array.isArray(item.subitems)) {
         const sub = item.subitems.find(s => s.id === subId);
@@ -3961,6 +4045,9 @@
         } else {
           purEl.value = "";
         }
+        addToggle.checked = false;
+        addLabel.textContent = "Somar diferença à fatura atual";
+        addHint.textContent = "Desmarcado: mantém o valor cheio atual da fatura.";
       } else {
         document.getElementById("subitemModalTitle").textContent = `Nova subconta — ${item.desc}`;
         document.getElementById("subDesc").value = "";
@@ -3969,6 +4056,12 @@
         remEl.value = "";
         totEl.value = "";
         purEl.value = "";
+        // Se o cartão ainda está sem valor (vazio ou 0), já marca para ir somando à fatura
+        addToggle.checked = parentVal <= 0;
+        addLabel.textContent = "Somar à fatura atual (compra nova)";
+        addHint.textContent = parentVal > 0
+          ? "Desmarcado: apenas detalha o valor cheio já lançado na fatura."
+          : "Cartão sem valor cheio: cada subconta vai somando na fatura.";
       }
       syncSubInstallmentUI();
       document.getElementById("subitemModal").classList.add("open");
@@ -3982,16 +4075,13 @@
       if (!sub) return;
       openConfirmModal(
         "Remover subconta",
-        `Remover "${sub.desc}" de "${item.desc}"?`,
+        `Remover "${sub.desc}" de "${item.desc}"? O valor cheio da fatura será mantido.`,
         "Remover",
         () => {
           item.subitems = item.subitems.filter(s => s.id !== subId);
-          if (item.autoSumSubitems) {
-            item.amount = item.subitems.length ? getSubitemsSum(item) : 0;
-          }
           saveState();
           render();
-          showToast("Subconta removida");
+          showToast("Subconta removida (valor da fatura mantido)");
         }
       );
     }
@@ -4007,22 +4097,18 @@
       if (!item) return;
       if (!Array.isArray(item.subitems)) item.subitems = [];
 
+      const check = updateSubitemValidation();
+      if (!check.valid) return;
+
       const instActive = document.getElementById("subInstallmentToggle").checked;
       const rawRem = document.getElementById("subInstRemaining").value.trim();
       const rawTot = document.getElementById("subInstTotal").value.trim();
       const purchaseTotal = instActive ? parseBRL(document.getElementById("subPurchaseTotal").value) : null;
       const installmentsRemaining = (instActive && rawRem !== "") ? Math.max(0, parseInt(rawRem, 10)) : null;
       const installmentsTotal = (instActive && rawTot !== "") ? Math.max(1, parseInt(rawTot, 10)) : null;
+      const finalAmount = getSubitemCurrentAmount();
+      const addToTotal = document.getElementById("subAddToTotalToggle").checked;
 
-      let finalAmount = parseBRL(document.getElementById("subAmount").value);
-      if (instActive && purchaseTotal !== null && purchaseTotal > 0) {
-        const divisor = (installmentsTotal && installmentsTotal > 0)
-          ? installmentsTotal
-          : ((installmentsRemaining && installmentsRemaining > 0) ? installmentsRemaining : 1);
-        finalAmount = Math.round((purchaseTotal / divisor) * 100) / 100;
-      }
-
-      const wasEmpty = item.subitems.length === 0;
       if (subId) {
         const sub = item.subitems.find(s => s.id === subId);
         if (sub) {
@@ -4032,6 +4118,12 @@
           sub.installmentsTotal = installmentsTotal;
           sub.installmentsRemaining = installmentsRemaining;
           if (!instActive) sub._decrementedOnPay = false;
+        }
+        if (addToTotal && finalAmount !== null) {
+          const delta = Math.max(0, Math.round((finalAmount - (check.oldSubVal || 0)) * 100) / 100);
+          if (delta > 0) {
+            item.amount = Math.round(((Number(item.amount) || 0) + delta) * 100) / 100;
+          }
         }
         showToast("Subconta atualizada");
       } else {
@@ -4044,15 +4136,12 @@
           installmentsRemaining,
           _decrementedOnPay: false
         });
-        // Modo híbrido: se o cartão estava sem valor (vazio ou 0), ativa soma automática; se já tinha valor cheio, preserva o valor manual!
-        if (wasEmpty && (item.amount === null || item.amount === undefined || Number(item.amount) === 0)) {
-          item.autoSumSubitems = true;
+        if (addToTotal && finalAmount !== null && finalAmount > 0) {
+          item.amount = Math.round(((Number(item.amount) || 0) + finalAmount) * 100) / 100;
+          showToast(`Subconta somada — fatura agora é ${fmtBRL(item.amount)}`);
+        } else {
+          showToast("Subconta adicionada");
         }
-        showToast("Subconta adicionada");
-      }
-
-      if (item.autoSumSubitems) {
-        item.amount = getSubitemsSum(item);
       }
 
       expandedCards.add(item.id);
@@ -4076,18 +4165,14 @@
                 .filter(s => !(s.installmentsRemaining !== null && s.installmentsRemaining !== undefined && Number(s.installmentsRemaining) <= 0))
                 .map(s => ({ ...s, id: uid(), _decrementedOnPay: false }))
             : [];
-          const nextAmount = (i.autoSumSubitems && nextSubs.length)
-            ? Math.round(nextSubs.reduce((acc, s) => acc + (Number(s.amount) || 0), 0) * 100) / 100
-            : i.amount;
           return {
             ...i,
             id: uid(),
-            amount: nextAmount,
             subitems: nextSubs,
             _decrementedOnPay: false,
             status: i.type === "income"
               ? "pending"
-              : (nextAmount === null ? "open" : (i._prevStatus === "card" || i.status === "card" ? "card" : "pending"))
+              : (i.amount === null ? "open" : (i._prevStatus === "card" || i.status === "card" ? "card" : "pending"))
           };
         });
       state.months[key] = copy;
