@@ -163,7 +163,14 @@
     }
     .btn-danger-solid:hover { filter: brightness(1.08); background: var(--rose); }
 
-    .btn-full { width: 100%; padding: 11px 16px; font-size: 0.9rem; }
+    .btn-full {
+      width: 100%;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.35;
+    }
     .btn-sm { padding: 6px 11px; font-size: 0.79rem; border-radius: var(--radius-xs); }
     .btn-icon { width: 36px; height: 36px; padding: 0; }
 
@@ -185,6 +192,7 @@
     .auth-card {
       width: 100%;
       max-width: 420px;
+      margin: auto 0;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 20px;
@@ -694,6 +702,7 @@
       border-radius: var(--radius);
       padding: 18px 20px;
       box-shadow: var(--shadow), var(--inner-highlight);
+      min-width: 0;
     }
     .card-header {
       display: flex;
@@ -735,9 +744,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
     }
-    @media (max-width: 480px) { .donut-layout { flex-wrap: wrap; justify-content: center; } }
     .donut-svg-wrap {
       position: relative;
       width: 136px;
@@ -755,7 +763,7 @@
     }
     .donut-seg:hover { opacity: 0.85; }
     .donut-legend {
-      flex: 1;
+      flex: 1 1 220px;
       min-width: 0;
       display: flex;
       flex-direction: column;
@@ -769,10 +777,21 @@
       font-size: 0.8rem;
       padding: 6px 8px;
       border-radius: 8px;
+      min-width: 0;
       transition: background 0.15s ease;
     }
     .legend-item:hover { background: var(--surface-hover); }
-    .legend-left { display: flex; align-items: center; gap: 7px; color: var(--muted); font-weight: 500; white-space: nowrap; }
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-weight: 500;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .legend-right {
       display: flex;
       align-items: baseline;
@@ -783,6 +802,17 @@
     }
     .legend-val { font-weight: 700; color: var(--text); }
     .legend-pct { font-size: 0.72rem; font-weight: 600; color: var(--subtle); }
+    @media (max-width: 560px) {
+      .donut-layout {
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+      }
+      .donut-legend {
+        width: 100%;
+        flex: none;
+      }
+    }
 
     /* TOP RANKING */
     .rank-list {
@@ -1316,6 +1346,9 @@
     }
 
     @media (max-width: 560px) {
+      .auth-screen { padding: 20px 14px; }
+      .auth-card { padding: 24px 18px; }
+      #btnGuestMode { font-size: 0.82rem; padding: 10px 12px; }
       .container { padding: 16px 14px 56px; }
       .card { padding: 16px; }
       .item-row {
@@ -1686,19 +1719,6 @@
           </div>
         </div>
 
-        <div class="field">
-          <label for="itemDesc">Descrição</label>
-          <input type="text" id="itemDesc" placeholder="Ex.: Aluguel, Salário, Nubank..." required />
-        </div>
-
-        <div class="field">
-          <label for="itemAmount" id="itemAmountLabel">Valor — deixe vazio se ainda não souber</label>
-          <div class="currency-input-wrap">
-            <span class="currency-prefix">R$</span>
-            <input type="text" id="itemAmount" inputmode="decimal" placeholder="0,00" />
-          </div>
-        </div>
-
         <div class="field" id="statusField">
           <label>Status</label>
           <div class="segmented cols-4" id="statusSegment">
@@ -1706,6 +1726,19 @@
             <button type="button" class="seg-btn" data-val="paid">Pago</button>
             <button type="button" class="seg-btn" data-val="card">Cartão</button>
             <button type="button" class="seg-btn" data-val="open">Em aberto</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="itemDesc">Descrição</label>
+          <input type="text" id="itemDesc" placeholder="Ex.: Aluguel, Salário, Nubank..." required />
+        </div>
+
+        <div class="field" id="amountField">
+          <label for="itemAmount" id="itemAmountLabel">Valor — deixe vazio se ainda não souber</label>
+          <div class="currency-input-wrap">
+            <span class="currency-prefix">R$</span>
+            <input type="text" id="itemAmount" inputmode="decimal" placeholder="0,00" />
           </div>
         </div>
 
@@ -1720,7 +1753,7 @@
             </label>
             <div class="installment-grid hidden" id="installmentInputs">
               <div class="installment-full">
-                <label for="itemPurchaseTotal">Valor total da compra (opcional — calcula a parcela)</label>
+                <label for="itemPurchaseTotal">Valor total da compra (calcula a parcela mensal)</label>
                 <div class="currency-input-wrap">
                   <span class="currency-prefix">R$</span>
                   <input type="text" id="itemPurchaseTotal" inputmode="decimal" placeholder="Ex.: 600,00" />
@@ -2801,6 +2834,7 @@
       const type = document.getElementById("itemType").value;
       const isExpense = type !== "income";
       const field = document.getElementById("installmentField");
+      const amountField = document.getElementById("amountField");
       const toggle = document.getElementById("itemInstallmentToggle");
       const inputs = document.getElementById("installmentInputs");
       const remInput = document.getElementById("itemInstRemaining");
@@ -2811,21 +2845,29 @@
         toggle.checked = false;
         inputs.classList.add("hidden");
         remInput.required = false;
+        amountField.classList.remove("hidden");
         amountLabel.textContent = "Valor — deixe vazio se ainda não souber";
       } else {
         const active = toggle.checked;
         inputs.classList.toggle("hidden", !active);
         remInput.required = active;
-        amountLabel.textContent = active
-          ? "Valor da parcela mensal (R$)"
-          : "Valor — deixe vazio se ainda não souber";
+        amountField.classList.toggle("hidden", active);
+        amountLabel.textContent = "Valor — deixe vazio se ainda não souber";
       }
       recalcInstallmentAmount(false);
     }
 
     document.getElementById("itemInstallmentToggle").addEventListener("change", () => {
+      const toggle = document.getElementById("itemInstallmentToggle");
+      if (toggle.checked) {
+        const purchaseEl = document.getElementById("itemPurchaseTotal");
+        const mainAmount = document.getElementById("itemAmount").value.trim();
+        if (!purchaseEl.value.trim() && mainAmount) {
+          purchaseEl.value = mainAmount;
+        }
+      }
       syncInstallmentUI();
-      if (document.getElementById("itemInstallmentToggle").checked) {
+      if (toggle.checked) {
         setTimeout(() => document.getElementById("itemPurchaseTotal").focus(), 40);
       }
     });
@@ -2855,7 +2897,33 @@
     document.getElementById("statusSegment").addEventListener("click", (e) => {
       const btn = e.target.closest(".seg-btn");
       if (!btn) return;
-      setSegmentValue("statusSegment", "itemStatus", btn.dataset.val);
+      const val = btn.dataset.val;
+      setSegmentValue("statusSegment", "itemStatus", val);
+      const isExpense = document.getElementById("itemType").value !== "income";
+      const toggle = document.getElementById("itemInstallmentToggle");
+      if (isExpense && val === "card") {
+        if (!toggle.checked) {
+          const purchaseEl = document.getElementById("itemPurchaseTotal");
+          const mainAmount = document.getElementById("itemAmount").value.trim();
+          if (!purchaseEl.value.trim() && mainAmount) {
+            purchaseEl.value = mainAmount;
+          }
+          toggle.checked = true;
+          syncInstallmentUI();
+        }
+      } else if (isExpense && toggle.checked) {
+        const hasFilledInstallment =
+          document.getElementById("itemInstTotal").value.trim() ||
+          document.getElementById("itemInstRemaining").value.trim();
+        if (!hasFilledInstallment) {
+          const purchaseVal = document.getElementById("itemPurchaseTotal").value.trim();
+          if (purchaseVal && !document.getElementById("itemAmount").value.trim()) {
+            document.getElementById("itemAmount").value = purchaseVal;
+          }
+          toggle.checked = false;
+          syncInstallmentUI();
+        }
+      }
     });
 
     function openItemModal(type, id = null) {
@@ -2882,7 +2950,20 @@
         instToggle.checked = hasInst;
         instRem.value = hasInst ? String(item.installmentsRemaining) : "";
         instTot.value = (hasInst && item.installmentsTotal) ? String(item.installmentsTotal) : "";
-        instPurchase.value = (hasInst && item.purchaseTotal) ? String(item.purchaseTotal).replace(".", ",") : "";
+        if (hasInst) {
+          if (item.purchaseTotal) {
+            instPurchase.value = String(item.purchaseTotal).replace(".", ",");
+          } else if (item.amount !== null && item.amount !== undefined && Number(item.amount) > 0) {
+            const div = Number(item.installmentsTotal) > 0
+              ? Number(item.installmentsTotal)
+              : (Number(item.installmentsRemaining) > 0 ? Number(item.installmentsRemaining) : 1);
+            instPurchase.value = (Math.round(Number(item.amount) * div * 100) / 100).toFixed(2).replace(".", ",");
+          } else {
+            instPurchase.value = "";
+          }
+        } else {
+          instPurchase.value = "";
+        }
       } else {
         document.getElementById("modalTitle").textContent =
           type === "income" ? "Nova Entrada" :
@@ -2939,7 +3020,6 @@
       const desc = document.getElementById("itemDesc").value.trim();
       const amount = parseBRL(document.getElementById("itemAmount").value);
       let status = document.getElementById("itemStatus").value;
-      if (amount === null && status === "pending") status = "open";
 
       const isExpense = type !== "income";
       const instActive = isExpense && document.getElementById("itemInstallmentToggle").checked;
@@ -2949,6 +3029,15 @@
       const installmentsRemaining = (instActive && rawRem !== "") ? Math.max(0, parseInt(rawRem, 10)) : null;
       const installmentsTotal = (instActive && rawTot !== "") ? Math.max(1, parseInt(rawTot, 10)) : null;
 
+      let finalAmount = amount;
+      if (instActive && purchaseTotal !== null && purchaseTotal > 0) {
+        const divisor = (installmentsTotal && installmentsTotal > 0)
+          ? installmentsTotal
+          : ((installmentsRemaining && installmentsRemaining > 0) ? installmentsRemaining : 1);
+        finalAmount = Math.round((purchaseTotal / divisor) * 100) / 100;
+      }
+      if (finalAmount === null && status === "pending") status = "open";
+
       if (!desc) return;
       const data = currentMonthData();
       if (id) {
@@ -2956,7 +3045,7 @@
         if (item) {
           item.type = type;
           item.desc = desc;
-          item.amount = amount;
+          item.amount = finalAmount;
           item.status = status;
           item.installmentsRemaining = installmentsRemaining;
           item.installmentsTotal = installmentsTotal;
@@ -2969,7 +3058,7 @@
           id: uid(),
           type,
           desc,
-          amount,
+          amount: finalAmount,
           status,
           installmentsRemaining,
           installmentsTotal,
