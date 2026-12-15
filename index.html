@@ -1062,6 +1062,7 @@
     .tag-pending { background: var(--amber-soft); color: var(--amber); }
     .tag-open { background: rgba(148, 163, 184, 0.15); color: var(--muted); }
     .tag-card { background: var(--violet-soft); color: var(--violet); }
+    .tag-overdue { background: var(--rose-soft); color: var(--rose); }
     .tag-installment { background: var(--blue-soft); color: var(--blue); }
     .tag-done { background: var(--emerald-soft); color: var(--emerald); }
     .tag-auto { background: var(--emerald-soft); color: var(--emerald); }
@@ -1600,7 +1601,27 @@
       border-radius: 11px;
       border: 1px solid var(--border);
     }
+    .segmented.cols-2 { grid-template-columns: repeat(2, 1fr); }
     .segmented.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .segmented.status-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .segmented.status-grid .seg-btn {
+      flex: 1 1 calc(33.333% - 6px);
+      min-width: 92px;
+      white-space: normal;
+      line-height: 1.25;
+      text-align: center;
+      padding: 8px 8px;
+    }
+    .segmented.cols-2 .seg-btn {
+      white-space: normal;
+      line-height: 1.25;
+      text-align: center;
+      padding: 8px 10px;
+    }
     .seg-btn {
       padding: 7px 6px;
       border-radius: 8px;
@@ -2899,11 +2920,16 @@
       if (metaTheme) metaTheme.setAttribute("content", t === "light" ? "#f3f7fd" : "#0e274b");
     }
 
-    function statusLabel(st) {
+    function statusLabel(st, type = "essential") {
+      if (type === "income") {
+        if (st === "paid") return { text: "Pix / Dinheiro", cls: "tag-paid" };
+        return { text: "Falta receber pagamento", cls: "tag-pending" };
+      }
       if (st === "paid") return { text: "Pago", cls: "tag-paid" };
       if (st === "card") return { text: "Cartão", cls: "tag-card" };
       if (st === "open") return { text: "Em aberto", cls: "tag-open" };
-      return { text: "Pendente", cls: "tag-pending" };
+      if (st === "overdue") return { text: "Atrasado", cls: "tag-overdue" };
+      return { text: "Pendente de pagamento", cls: "tag-pending" };
     }
 
     function isFiltered() {
@@ -2935,7 +2961,7 @@
         if (!matchMain && !matchSub) return false;
       }
       if (activeFilter === "paid") return item.status === "paid";
-      if (activeFilter === "pending") return item.status === "pending" || item.status === "card";
+      if (activeFilter === "pending") return item.status === "pending" || item.status === "card" || item.status === "overdue";
       if (activeFilter === "open") return item.amount === null || item.amount === undefined || item.amount === "";
       return true;
     }
@@ -2981,7 +3007,7 @@
     function renderItemRow(item) {
       const isIncome = item.type === "income";
       const isPaid = item.status === "paid";
-      const st = statusLabel(item.status);
+      const st = statusLabel(item.status, item.type);
       const hasVal = item.amount !== null && item.amount !== undefined && item.amount !== "";
       const swapTarget = item.type === "essential" ? "nonessential" : "essential";
       const swapTitle = item.type === "essential" ? "Mover para Não Essencial" : "Mover para Essencial";
@@ -3066,7 +3092,7 @@
       return `
         <div class="item-group">
           <div class="item-row ${!isIncome && isPaid ? "paid" : ""}">
-            <button class="check-btn ${isPaid ? "checked" : ""}" title="${isPaid ? "Desmarcar pagamento" : "Registrar pagamento"}" onclick="togglePaid('${item.id}')">
+            <button class="check-btn ${isPaid ? "checked" : ""}" title="${isIncome ? (isPaid ? "Marcar como falta receber" : "Marcar como recebido (Pix / Dinheiro)") : (isPaid ? "Desmarcar pagamento" : "Registrar pagamento")}" onclick="togglePaid('${item.id}')">
               ${isPaid ? ICONS.check : ""}
             </button>
             <div class="item-info">
@@ -3574,10 +3600,39 @@
       }
     });
 
+    function renderStatusOptions(type, selectedVal) {
+      const seg = document.getElementById("statusSegment");
+      const isIncome = type === "income";
+      const options = isIncome
+        ? [
+            { val: "paid", label: "Pix / Dinheiro" },
+            { val: "pending", label: "Falta receber pagamento" }
+          ]
+        : [
+            { val: "pending", label: "Pendente de pagamento" },
+            { val: "paid", label: "Pago" },
+            { val: "card", label: "Cartão" },
+            { val: "open", label: "Em aberto" },
+            { val: "overdue", label: "Atrasado" }
+          ];
+
+      seg.className = isIncome ? "segmented cols-2" : "segmented status-grid";
+      seg.innerHTML = options.map(o => `<button type="button" class="seg-btn" data-val="${o.val}">${o.label}</button>`).join("");
+
+      const validVals = options.map(o => o.val);
+      const nextVal = validVals.includes(selectedVal)
+        ? selectedVal
+        : (isIncome ? "pending" : "pending");
+      setSegmentValue("statusSegment", "itemStatus", nextVal);
+    }
+
     document.getElementById("typeSegment").addEventListener("click", (e) => {
       const btn = e.target.closest(".seg-btn");
       if (!btn) return;
-      setSegmentValue("typeSegment", "itemType", btn.dataset.val);
+      const newType = btn.dataset.val;
+      const currentStatus = document.getElementById("itemStatus").value;
+      setSegmentValue("typeSegment", "itemType", newType);
+      renderStatusOptions(newType, currentStatus);
       syncInstallmentUI();
     });
 
@@ -3610,7 +3665,7 @@
         document.getElementById("itemAmount").value = item.amount !== null && item.amount !== undefined
           ? String(item.amount).replace(".", ",")
           : "";
-        setSegmentValue("statusSegment", "itemStatus", item.status || "pending");
+        renderStatusOptions(item.type, item.status || "pending");
 
         const hasInst = item.type !== "income" && item.installmentsRemaining !== null && item.installmentsRemaining !== undefined && item.installmentsRemaining !== "";
         instToggle.checked = hasInst;
@@ -3636,7 +3691,7 @@
           type === "essential" ? "Novo Gasto Essencial" : "Novo Gasto Não Essencial";
         document.getElementById("itemDesc").value = "";
         document.getElementById("itemAmount").value = "";
-        setSegmentValue("statusSegment", "itemStatus", type === "income" ? "paid" : "pending");
+        renderStatusOptions(type, type === "income" ? "paid" : "pending");
         instToggle.checked = false;
         instRem.value = "";
         instTot.value = "";
