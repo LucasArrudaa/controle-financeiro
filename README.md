@@ -43,31 +43,4 @@ Como este repositório é público, vale deixar bem claros alguns cuidados impor
 
 ---
 
-## Como subir a sua própria cópia
-
-Se quiser rodar uma instância própria para você ou sua família:
-
-### 1. Configurar o Supabase
-1. Crie um projeto gratuito em [supabase.com](https://supabase.com).
-2. Abra **SQL Editor → New query**, cole o conteúdo de `supabase-schema.sql` e clique em **Run**.
-3. Em **Authentication → Providers**, configure os métodos de login que quiser usar:
-   - **Email:** já vem disponível (com envio de código de 6 dígitos para verificação).
-   - **Google:** opcional, caso queira habilitar o botão "Continuar com Google" (configurando o OAuth no Google Cloud e no painel do Supabase).
-
-### 2. Preencher o `config.js`
-No painel do Supabase, vá em **Project Settings → API**, copie a **Project URL** e a **anon public key** e coloque em `config.js` (usando apenas a chave pública `anon`):
-
-```js
-window.APP_CONFIG = {
-  SUPABASE_URL: "https://SEU-PROJETO.supabase.co",
-  SUPABASE_ANON_KEY: "SUA_CHAVE_ANON_PUBLICA_AQUI"
-};
-```
-
-> Nunca cole a chave `service_role` aqui.
-
-### 3. Publicar (ex.: Vercel)
-1. Conecte o seu repositório na **Vercel** (ou outro serviço de hospedagem estática).
-2. Se estiver usando a Vercel, desative o **Vercel Authentication** em **Settings → Deployment Protection** para que quem receber o link consiga acessar direto.
-3. Depois de publicado, cada pessoa cria a própria conta e gerencia seus dados de forma independente. Se já tiver um arquivo JSON salvo, dá para restaurar pelo menu **⋯ → Importar Backup**.
 
