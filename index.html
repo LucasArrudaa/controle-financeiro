@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Controle Financeiro</title>
+  <title>Planilha Arruda</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="apple-touch-icon" href="./favicon.svg" />
+  <meta name="theme-color" id="metaThemeColor" content="#0E274B" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -11,20 +14,29 @@
   <script src="./config.js"></script>
   <style>
     :root {
-      --bg: #090e1a;
-      --bg-glow: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(59, 130, 246, 0.14), transparent 70%);
-      --surface: #111827;
-      --surface-elevated: rgba(17, 24, 39, 0.82);
-      --surface-2: #161f32;
-      --surface-hover: rgba(148, 163, 184, 0.07);
-      --border: rgba(148, 163, 184, 0.12);
-      --border-strong: rgba(148, 163, 184, 0.24);
-      --divider: rgba(148, 163, 184, 0.08);
-      --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      --brand-navy: #0e274b;
+      --brand-royal: #2563eb;
+      --brand-sky: #60a5fa;
+      --logo-primary: #ffffff;
+      --logo-line: #ffffff;
+      --logo-cutout: #0e274b;
+      --logo-accent: #60a5fa;
+      --logo-arruda: #60a5fa;
+
+      --bg: #071426;
+      --bg-glow: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(37, 99, 235, 0.24), transparent 70%);
+      --surface: #0e2240;
+      --surface-elevated: rgba(11, 28, 54, 0.88);
+      --surface-2: #132c52;
+      --surface-hover: rgba(96, 165, 250, 0.09);
+      --border: rgba(96, 165, 250, 0.16);
+      --border-strong: rgba(96, 165, 250, 0.30);
+      --divider: rgba(96, 165, 250, 0.10);
+      --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --subtle: #64748b;
+      --muted: #a3b8d6;
+      --subtle: #6e88ae;
 
       --emerald: #10b981;
       --emerald-soft: rgba(16, 185, 129, 0.14);
@@ -36,35 +48,41 @@
       --amber-soft: rgba(245, 158, 11, 0.14);
       --amber-glow: rgba(245, 158, 11, 0.16);
       --blue: #3b82f6;
-      --blue-soft: rgba(59, 130, 246, 0.15);
-      --blue-glow: rgba(59, 130, 246, 0.16);
-      --violet: #8b5cf6;
-      --violet-soft: rgba(139, 92, 246, 0.15);
-      --violet-glow: rgba(139, 92, 246, 0.16);
+      --blue-soft: rgba(37, 99, 235, 0.18);
+      --blue-glow: rgba(37, 99, 235, 0.20);
+      --violet: #60a5fa;
+      --violet-soft: rgba(96, 165, 250, 0.16);
+      --violet-glow: rgba(96, 165, 250, 0.18);
 
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
-      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.5);
-      --focus-ring: 0 0 0 3px rgba(59, 130, 246, 0.28);
+      --shadow: 0 10px 30px rgba(3, 10, 22, 0.38);
+      --shadow-lg: 0 24px 60px rgba(3, 10, 22, 0.58);
+      --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.34);
       --radius: 16px;
       --radius-sm: 10px;
       --radius-xs: 8px;
     }
 
     [data-theme="light"] {
-      --bg: #f4f6fa;
-      --bg-glow: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(37, 99, 235, 0.08), transparent 70%);
-      --surface: #ffffff;
-      --surface-elevated: rgba(255, 255, 255, 0.85);
-      --surface-2: #f8fafc;
-      --surface-hover: rgba(15, 23, 42, 0.035);
-      --border: rgba(15, 23, 42, 0.08);
-      --border-strong: rgba(15, 23, 42, 0.16);
-      --divider: rgba(15, 23, 42, 0.06);
-      --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --logo-primary: #0e274b;
+      --logo-line: #2563eb;
+      --logo-cutout: #ffffff;
+      --logo-accent: #60a5fa;
+      --logo-arruda: #2563eb;
 
-      --text: #0f172a;
-      --muted: #475569;
-      --subtle: #64748b;
+      --bg: #f3f7fd;
+      --bg-glow: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(37, 99, 235, 0.10), transparent 70%);
+      --surface: #ffffff;
+      --surface-elevated: rgba(255, 255, 255, 0.90);
+      --surface-2: #edf3fc;
+      --surface-hover: rgba(14, 39, 75, 0.045);
+      --border: rgba(14, 39, 75, 0.10);
+      --border-strong: rgba(14, 39, 75, 0.20);
+      --divider: rgba(14, 39, 75, 0.07);
+      --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+
+      --text: #0e274b;
+      --muted: #4a6180;
+      --subtle: #6d83a3;
 
       --emerald: #059669;
       --emerald-soft: rgba(5, 150, 105, 0.1);
@@ -76,15 +94,15 @@
       --amber-soft: rgba(217, 119, 6, 0.1);
       --amber-glow: rgba(217, 119, 6, 0.1);
       --blue: #2563eb;
-      --blue-soft: rgba(37, 99, 235, 0.1);
-      --blue-glow: rgba(37, 99, 235, 0.1);
-      --violet: #7c3aed;
-      --violet-soft: rgba(124, 58, 237, 0.1);
-      --violet-glow: rgba(124, 58, 237, 0.1);
+      --blue-soft: rgba(37, 99, 235, 0.12);
+      --blue-glow: rgba(37, 99, 235, 0.12);
+      --violet: #1d4ed8;
+      --violet-soft: rgba(37, 99, 235, 0.10);
+      --violet-glow: rgba(37, 99, 235, 0.12);
 
-      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.16);
-      --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.2);
+      --shadow: 0 4px 20px rgba(14, 39, 75, 0.06), 0 1px 2px rgba(14, 39, 75, 0.04);
+      --shadow-lg: 0 20px 50px rgba(14, 39, 75, 0.16);
+      --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.22);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -149,12 +167,12 @@
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .btn-primary {
-      background: linear-gradient(135deg, #10b981, #059669);
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
       border-color: transparent;
       color: #fff;
-      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
-    .btn-primary:hover { filter: brightness(1.08); background: linear-gradient(135deg, #10b981, #059669); border-color: transparent; }
+    .btn-primary:hover { filter: brightness(1.08); background: linear-gradient(135deg, #2563eb, #1d4ed8); border-color: transparent; }
 
     .btn-danger-solid {
       background: var(--rose);
@@ -384,15 +402,41 @@
       width: 40px;
       height: 40px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+      background: var(--logo-cutout);
+      border: 1px solid var(--border-strong);
       display: grid;
       place-items: center;
-      color: #fff;
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: -0.03em;
       flex-shrink: 0;
-      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      padding: 6px;
+    }
+    .brand-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .brand-arruda {
+      color: var(--logo-arruda);
+      font-weight: 800;
+    }
+    .auth-logo-lockup {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+    .auth-logo-lockup .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      padding: 7px;
+    }
+    .auth-logo-lockup h1 {
+      font-size: 1.48rem;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--text);
     }
     .brand-text { min-width: 0; }
     .brand h1 {
@@ -1691,8 +1735,33 @@
 
     <div class="auth-card">
       <div class="auth-brand">
-        <div class="brand-icon">R$</div>
-        <h1>Controle Financeiro</h1>
+        <div class="auth-logo-lockup">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <defs>
+                <clipPath id="authLogoTL"><polygon points="0,0 48,0 48,14 27,35 19,27 0,46"/></clipPath>
+                <clipPath id="authLogoBR"><polygon points="48,17 48,48 0,48 19,29 27,37"/></clipPath>
+              </defs>
+              <g clip-path="url(#authLogoTL)" stroke="var(--logo-primary)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="6" width="36" height="36" rx="6"/>
+                <line x1="6" y1="18" x2="42" y2="18"/>
+                <line x1="6" y1="30" x2="42" y2="30"/>
+                <line x1="18" y1="6" x2="18" y2="42"/>
+                <line x1="30" y1="6" x2="30" y2="42"/>
+              </g>
+              <g clip-path="url(#authLogoBR)" stroke="var(--logo-accent)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="6" width="36" height="36" rx="6"/>
+                <line x1="6" y1="18" x2="42" y2="18"/>
+                <line x1="6" y1="30" x2="42" y2="30"/>
+                <line x1="18" y1="6" x2="18" y2="42"/>
+                <line x1="30" y1="6" x2="30" y2="42"/>
+              </g>
+              <polyline points="6,41 19,27.5 27,34.5 42.5,16.5" stroke="var(--logo-cutout)" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="6,41 19,27.5 27,34.5 42.5,16.5" stroke="var(--logo-line)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h1>Planilha <span class="brand-arruda">Arruda</span></h1>
+        </div>
         <p>Sua conta individual na nuvem para organizar entradas, gastos e reserva de emergência.</p>
       </div>
 
@@ -1768,9 +1837,32 @@
     <div class="topbar-wrap">
       <header class="topbar">
         <div class="brand">
-          <div class="brand-icon">R$</div>
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <defs>
+                <clipPath id="navLogoTL"><polygon points="0,0 48,0 48,14 27,35 19,27 0,46"/></clipPath>
+                <clipPath id="navLogoBR"><polygon points="48,17 48,48 0,48 19,29 27,37"/></clipPath>
+              </defs>
+              <g clip-path="url(#navLogoTL)" stroke="var(--logo-primary)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="6" width="36" height="36" rx="6"/>
+                <line x1="6" y1="18" x2="42" y2="18"/>
+                <line x1="6" y1="30" x2="42" y2="30"/>
+                <line x1="18" y1="6" x2="18" y2="42"/>
+                <line x1="30" y1="6" x2="30" y2="42"/>
+              </g>
+              <g clip-path="url(#navLogoBR)" stroke="var(--logo-accent)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="6" width="36" height="36" rx="6"/>
+                <line x1="6" y1="18" x2="42" y2="18"/>
+                <line x1="6" y1="30" x2="42" y2="30"/>
+                <line x1="18" y1="6" x2="18" y2="42"/>
+                <line x1="30" y1="6" x2="30" y2="42"/>
+              </g>
+              <polyline points="6,41 19,27.5 27,34.5 42.5,16.5" stroke="var(--logo-cutout)" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="6,41 19,27.5 27,34.5 42.5,16.5" stroke="var(--logo-line)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
           <div class="brand-text">
-            <h1 id="brandTitle">Controle Financeiro</h1>
+            <h1 id="brandTitle">Planilha <span class="brand-arruda">Arruda</span></h1>
             <p>Entradas, Essenciais, Não Essenciais &amp; Reserva</p>
           </div>
         </div>
@@ -2507,9 +2599,11 @@
 
     function updateUserChrome() {
       const name = getUserDisplayName();
-      const title = name ? `Controle Financeiro — ${name}` : "Controle Financeiro";
-      document.getElementById("brandTitle").textContent = title;
-      document.title = title;
+      const plainTitle = name ? `Planilha Arruda — ${name}` : "Planilha Arruda";
+      document.getElementById("brandTitle").innerHTML = name
+        ? `Planilha <span class="brand-arruda">Arruda</span> — ${escapeHtml(name)}`
+        : `Planilha <span class="brand-arruda">Arruda</span>`;
+      document.title = plainTitle;
 
       const menuName = document.getElementById("menuUserName");
       const menuEmail = document.getElementById("menuUserEmail");
@@ -2801,6 +2895,8 @@
       const icon = t === "light" ? ICONS.moon : ICONS.sun;
       document.getElementById("btnTheme").innerHTML = icon;
       document.getElementById("btnAuthTheme").innerHTML = icon;
+      const metaTheme = document.getElementById("metaThemeColor");
+      if (metaTheme) metaTheme.setAttribute("content", t === "light" ? "#f3f7fd" : "#0e274b");
     }
 
     function statusLabel(st) {
@@ -3722,8 +3818,9 @@
               if (browserNotifiedTriggers.get(note.id) !== rem.nextTriggerAt) {
                 browserNotifiedTriggers.set(note.id, rem.nextTriggerAt);
                 try {
-                  new Notification("Controle Financeiro — Lembrete", {
+                  new Notification("Planilha Arruda — Lembrete", {
                     body: note.text,
+                    icon: "./favicon.svg",
                     tag: `cf-reminder-${note.id}`
                   });
                 } catch {}

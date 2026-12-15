@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#0E274B"/>
+  <g transform="translate(12 12) scale(0.8333)">
+    <!-- Upper-left spreadsheet grid (white) -->
+    <path d="M8 6H38C40.2 6 42 7.8 42 10V16.5L31 27.5L23.5 21L10.5 34L6 38.5V10C6 7.8 7.8 6 10 6Z" fill="none"/>
+    <clipPath id="topLeft">
+      <polygon points="0,0 48,0 48,14 27,35 19,27 0,46"/>
+    </clipPath>
+    <clipPath id="botRight">
+      <polygon points="48,17 48,48 0,48 19,29 27,37"/>
+    </clipPath>
+
+    <!-- Grid Top-Left (White) -->
+    <g clip-path="url(#topLeft)" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="6" y="6" width="36" height="36" rx="6"/>
+      <line x1="6" y1="18" x2="42" y2="18"/>
+      <line x1="6" y1="30" x2="42" y2="30"/>
+      <line x1="18" y1="6" x2="18" y2="42"/>
+      <line x1="30" y1="6" x2="30" y2="42"/>
+    </g>
+
+    <!-- Grid Bottom-Right (Sky Blue) -->
+    <g clip-path="url(#botRight)" stroke="#60A5FA" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="6" y="6" width="36" height="36" rx="6"/>
+      <line x1="6" y1="18" x2="42" y2="18"/>
+      <line x1="6" y1="30" x2="42" y2="30"/>
+      <line x1="18" y1="6" x2="18" y2="42"/>
+      <line x1="30" y1="6" x2="30" y2="42"/>
+    </g>
+
+    <!-- Rising Chart Line Cutout + Stroke -->
+    <polyline points="6,41 19,27.5 27,34.5 42.5,16.5" stroke="#0E274B" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <polyline points="6,41 19,27.5 27,34.5 42.5,16.5" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
