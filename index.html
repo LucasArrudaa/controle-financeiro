@@ -2313,7 +2313,7 @@
           <input type="text" id="newMonthName" placeholder="Ex.: Jan/2027" required />
         </div>
         <p class="confirm-msg" style="font-size:0.8rem">
-          Os itens e anotações do mês atual serão duplicados como base, com os status resetados para pendente. Compras parceladas já quitadas não são copiadas.
+          Entradas e gastos essenciais do mês atual serão copiados sem valor para você preencher. Contas com parcelas ativas já vêm com o valor mantido; compras quitadas e não essenciais avulsos não são copiados.
         </p>
         <div class="modal-footer">
           <button type="button" class="btn" onclick="closeModal('monthModal')">Cancelar</button>
@@ -4310,22 +4310,58 @@
       const copy = JSON.parse(JSON.stringify(currentMonthData()));
       copy.label = label;
       copy.items = copy.items
-        .filter(i => !(i.type !== "income" && i.installmentsRemaining !== null && i.installmentsRemaining !== undefined && Number(i.installmentsRemaining) <= 0))
+        .filter(i => {
+          if (i.type !== "income") {
+            const hasInst = i.installmentsRemaining !== null && i.installmentsRemaining !== undefined && i.installmentsRemaining !== "";
+            if (hasInst) return Number(i.installmentsRemaining) > 0;
+            return i.type === "essential";
+          }
+          return true;
+        })
         .map(i => {
+          const hasActiveInst =
+            i.type !== "income" &&
+            i.installmentsRemaining !== null &&
+            i.installmentsRemaining !== undefined &&
+            i.installmentsRemaining !== "" &&
+            Number(i.installmentsRemaining) > 0;
+
           const nextSubs = Array.isArray(i.subitems)
             ? i.subitems
-                .filter(s => !(s.installmentsRemaining !== null && s.installmentsRemaining !== undefined && Number(s.installmentsRemaining) <= 0))
-                .map(s => ({ ...s, id: uid(), _decrementedOnPay: false }))
+                .filter(s => !(s.installmentsRemaining !== null && s.installmentsRemaining !== undefined && s.installmentsRemaining !== "" && Number(s.installmentsRemaining) <= 0))
+                .map(s => {
+                  const subHasActiveInst =
+                    s.installmentsRemaining !== null &&
+                    s.installmentsRemaining !== undefined &&
+                    s.installmentsRemaining !== "" &&
+                    Number(s.installmentsRemaining) > 0;
+                  return {
+                    ...s,
+                    id: uid(),
+                    amount: subHasActiveInst ? s.amount : null,
+                    _decrementedOnPay: false
+                  };
+                })
             : [];
-          return {
+
+          const nextItem = {
             ...i,
             id: uid(),
             subitems: nextSubs,
-            _decrementedOnPay: false,
-            status: i.type === "income"
-              ? "pending"
-              : (i.amount === null ? "open" : (i._prevStatus === "card" || i.status === "card" ? "card" : "pending"))
+            _decrementedOnPay: false
           };
+          delete nextItem._prevStatus;
+
+          if (i.type === "income") {
+            nextItem.amount = null;
+            nextItem.status = "pending";
+          } else if (hasActiveInst) {
+            nextItem.status = (i._prevStatus === "card" || i.status === "card") ? "card" : "pending";
+          } else {
+            nextItem.amount = null;
+            nextItem.status = "open";
+          }
+          return nextItem;
         });
       state.months[key] = copy;
       state.currentMonth = key;
