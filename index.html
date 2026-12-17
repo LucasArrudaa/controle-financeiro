@@ -14,6 +14,7 @@
   <script src="./config.js"></script>
   <style>
     :root {
+      color-scheme: dark;
       --brand-navy: #0e274b;
       --brand-royal: #2563eb;
       --brand-sky: #60a5fa;
@@ -63,6 +64,7 @@
     }
 
     [data-theme="light"] {
+      color-scheme: light;
       --logo-primary: #0e274b;
       --logo-line: #2563eb;
       --logo-cutout: #ffffff;
@@ -508,6 +510,11 @@
       transition: border-color 0.15s ease, background 0.15s ease;
     }
     .select-month:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+    .select-month option,
+    select option {
+      background: var(--surface);
+      color: var(--text);
+    }
 
     /* DROPDOWN MENU */
     .menu-wrap { position: relative; }
@@ -2308,9 +2315,10 @@
         </button>
       </div>
       <form id="monthForm">
+        <input type="hidden" id="newMonthName" />
         <div class="field">
-          <label for="newMonthName">Nome do mês</label>
-          <input type="text" id="newMonthName" placeholder="Ex.: Jan/2027" required />
+          <label>Próximo mês (automático pelo calendário)</label>
+          <div id="newMonthPreview" style="padding:11px 14px; border-radius:var(--radius-sm); border:1px solid var(--border-strong); background:var(--surface-2); color:var(--text); font-weight:700; font-size:0.95rem;"></div>
         </div>
         <p class="confirm-msg" style="font-size:0.8rem">
           Entradas e gastos essenciais do mês atual serão copiados sem valor para você preencher. Contas com parcelas ativas já vêm com o valor mantido; compras quitadas e não essenciais avulsos não são copiados.
@@ -3702,11 +3710,47 @@
       setTimeout(() => document.getElementById("itemDesc").focus(), 60);
     }
 
+    function getNextCalendarMonthLabel() {
+      const monthNames = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+      const parseLabel = (lbl) => {
+        const m = String(lbl || "").trim().match(/^([a-zç]+)\s*[\/\-]\s*(\d{4})$/i);
+        if (!m) return null;
+        const idx = monthNames.findIndex(name => name.toLowerCase() === m[1].toLowerCase());
+        const yr = parseInt(m[2], 10);
+        if (idx === -1 || !Number.isFinite(yr)) return null;
+        return { month: idx, year: yr };
+      };
+
+      const existing = new Set(
+        Object.values(state.months || {}).map(m => String(m.label || "").trim().toLowerCase())
+      );
+
+      let base = parseLabel(currentMonthData() && currentMonthData().label);
+      if (!base) {
+        const now = new Date();
+        base = { month: now.getMonth(), year: now.getFullYear() };
+      }
+
+      let { month, year } = base;
+      for (let i = 0; i < 120; i++) {
+        month += 1;
+        if (month >= 12) {
+          month = 0;
+          year += 1;
+        }
+        const candidate = `${monthNames[month]}/${year}`;
+        if (!existing.has(candidate.toLowerCase())) {
+          return candidate;
+        }
+      }
+      return `${monthNames[month]}/${year}`;
+    }
+
     function openMonthModal() {
-      const input = document.getElementById("newMonthName");
-      input.value = "";
+      const nextLabel = getNextCalendarMonthLabel();
+      document.getElementById("newMonthName").value = nextLabel;
+      document.getElementById("newMonthPreview").textContent = nextLabel;
       document.getElementById("monthModal").classList.add("open");
-      setTimeout(() => input.focus(), 60);
     }
 
     function openNoteModal(noteId = null) {
