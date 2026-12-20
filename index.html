@@ -1073,6 +1073,67 @@
     .tag-installment { background: var(--blue-soft); color: var(--blue); }
     .tag-done { background: var(--emerald-soft); color: var(--emerald); }
     .tag-auto { background: var(--emerald-soft); color: var(--emerald); }
+    .tag-caixinha { background: var(--blue-soft); color: var(--blue); }
+    .tag-investido { background: var(--emerald-soft); color: var(--emerald); }
+    .tag-emprestado { background: var(--amber-soft); color: var(--amber); }
+
+    /* MAIN TABS (MENSAL vs GUARDADO & INVESTIDO) */
+    .app-tabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      margin-bottom: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--inner-highlight);
+    }
+    .app-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .app-tab-btn:hover {
+      color: var(--text);
+      background: var(--surface-hover);
+    }
+    .app-tab-btn.active {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+    .reserve-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--inner-highlight);
+    }
+    .reserve-banner h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .reserve-banner p {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
 
     /* SUBCONTAS DE CARTÃO */
     .item-group {
@@ -1953,6 +2014,19 @@
       <!-- REMINDER NOTIFICATIONS BANNER -->
       <div id="reminderBannerHost" class="reminder-banner-host" aria-live="polite"></div>
 
+      <!-- MAIN TABS -->
+      <div class="app-tabs" id="appMainTabs" role="tablist" aria-label="Visualização principal">
+        <button type="button" class="app-tab-btn active" data-tab="monthly" role="tab" aria-selected="true" onclick="switchMainTab('monthly')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Controle Mensal</span>
+        </button>
+        <button type="button" class="app-tab-btn" data-tab="reserve" role="tab" aria-selected="false" onclick="switchMainTab('reserve')">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></svg>
+          <span>Guardado &amp; Investido</span>
+        </button>
+      </div>
+
+      <div id="monthlyTabView">
       <!-- KPI CARDS -->
       <section class="kpi-grid">
         <div class="kpi-card kpi-income">
@@ -2128,6 +2202,95 @@
           </div>
         </div>
       </section>
+      </div><!-- /#monthlyTabView -->
+
+      <!-- GUARDADO & INVESTIDO (CONTÍNUO, SEM RELAÇÃO COM MÊS) -->
+      <div id="reserveTabView" class="hidden">
+        <div class="reserve-banner">
+          <div>
+            <h2>Guardado &amp; Investido</h2>
+            <p>Controle contínuo (não muda por mês). Veja quanto entrou e onde o dinheiro está no momento.</p>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="openReserveModal()">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Adicionar valor</span>
+          </button>
+        </div>
+
+        <section class="kpi-grid">
+          <div class="kpi-card kpi-balance">
+            <div>
+              <div class="kpi-label">
+                <span>Total Geral</span>
+                <span class="kpi-pill pill-blue" id="resKpiTotalCount">0 registros</span>
+              </div>
+              <div class="kpi-value val-blue" id="resKpiTotal">R$ 0,00</div>
+            </div>
+            <div class="kpi-sub">Soma de caixinha, investido e emprestado</div>
+          </div>
+
+          <div class="kpi-card kpi-reserve">
+            <div>
+              <div class="kpi-label">
+                <span>Na Caixinha</span>
+                <span class="kpi-pill pill-violet" id="resKpiCaixinhaCount">0</span>
+              </div>
+              <div class="kpi-value val-violet" id="resKpiCaixinha">R$ 0,00</div>
+            </div>
+            <div class="kpi-sub">Reserva disponível na caixinha</div>
+          </div>
+
+          <div class="kpi-card kpi-income">
+            <div>
+              <div class="kpi-label">
+                <span>Investido</span>
+                <span class="kpi-pill pill-emerald" id="resKpiInvestidoCount">0</span>
+              </div>
+              <div class="kpi-value val-emerald" id="resKpiInvestido">R$ 0,00</div>
+            </div>
+            <div class="kpi-sub">Aplicado em investimentos</div>
+          </div>
+
+          <div class="kpi-card kpi-expense">
+            <div>
+              <div class="kpi-label">
+                <span>Emprestado</span>
+                <span class="kpi-pill pill-rose" id="resKpiEmprestadoCount">0</span>
+              </div>
+              <div class="kpi-value" style="color:var(--amber)" id="resKpiEmprestado">R$ 0,00</div>
+            </div>
+            <div class="kpi-sub">Valores emprestados para outras pessoas</div>
+          </div>
+        </section>
+
+        <div class="toolbar" style="margin-bottom:16px">
+          <div class="filter-chips" id="reserveFilters">
+            <button type="button" class="chip active" data-rfilter="all">Todos</button>
+            <button type="button" class="chip" data-rfilter="caixinha">Caixinha</button>
+            <button type="button" class="chip" data-rfilter="investido">Investido</button>
+            <button type="button" class="chip" data-rfilter="emprestado">Emprestado</button>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-head">
+            <div class="section-title">
+              <span class="dot" style="background:var(--emerald)"></span>
+              <span>Registros de Valores Guardados</span>
+              <span class="count-badge" id="reserveCountBadge">0</span>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="openReserveModal()">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Novo valor</span>
+            </button>
+          </div>
+          <div class="item-list" id="reserveList"></div>
+          <div class="section-total">
+            <span>TOTAL ACUMULADO</span>
+            <span class="section-total-val val-emerald" id="reserveTotalFooter">R$ 0,00</span>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2429,6 +2592,51 @@
     </div>
   </div>
 
+  <!-- MODAL GUARDADO & INVESTIDO -->
+  <div class="modal-backdrop" id="reserveModal" role="dialog" aria-modal="true" aria-labelledby="reserveModalTitle">
+    <div class="modal" style="max-width:460px">
+      <div class="modal-header">
+        <h2 id="reserveModalTitle">Adicionar valor guardado</h2>
+        <button type="button" class="icon-btn" onclick="closeModal('reserveModal')" aria-label="Fechar">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="reserveForm">
+        <input type="hidden" id="editReserveId" />
+        <input type="hidden" id="reserveLocation" value="caixinha" />
+
+        <div class="field">
+          <label for="reserveAmount">Valor que entrou (R$)</label>
+          <input type="text" id="reserveAmount" placeholder="Ex.: 1.500,00" inputmode="decimal" required />
+        </div>
+
+        <div class="field">
+          <label>Onde está no momento?</label>
+          <div class="segmented" id="reserveLocationSegment">
+            <button type="button" class="seg-btn active" data-val="caixinha">Caixinha</button>
+            <button type="button" class="seg-btn" data-val="investido">Investido</button>
+            <button type="button" class="seg-btn" data-val="emprestado">Emprestado</button>
+          </div>
+        </div>
+
+        <div class="field hidden" id="reservePersonField">
+          <label for="reservePerson">Nome da pessoa (quem pegou emprestado)</label>
+          <input type="text" id="reservePerson" placeholder="Ex.: João, Maria..." />
+        </div>
+
+        <div class="field">
+          <label for="reserveDesc">Descrição / Observação (opcional)</label>
+          <input type="text" id="reserveDesc" placeholder="Ex.: Caixinha Nubank, CDB 100%, volta dia 10..." />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal('reserveModal')">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="reserveSubmitBtn">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -2464,9 +2672,17 @@
     let authMode = "login"; // "login" | "signup"
     let state = null;
     let activeFilter = "all";
+    let activeMainTab = "monthly"; // "monthly" | "reserve"
+    let reserveFilter = "all"; // "all" | "caixinha" | "investido" | "emprestado"
     let searchQuery = "";
     let saveTimer = null;
     let pendingConfirmAction = null;
+
+    function ensureReserveEntries() {
+      if (!state) return [];
+      if (!Array.isArray(state.reserveEntries)) state.reserveEntries = [];
+      return state.reserveEntries;
+    }
 
     function getCurrentMonthLabel() {
       const months = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
@@ -2485,6 +2701,7 @@
       return {
         theme: savedTheme,
         investPct: 20,
+        reserveEntries: [],
         currentMonth: "m_inicial",
         months: {
           m_inicial: {
@@ -3386,7 +3603,99 @@
           }).join("")
         : `<div class="empty-state">Sem anotações neste mês.</div>`;
 
+      renderReserveTab();
       checkDueReminders();
+    }
+
+    function switchMainTab(tab) {
+      activeMainTab = tab === "reserve" ? "reserve" : "monthly";
+      const isReserve = activeMainTab === "reserve";
+      document.getElementById("monthlyTabView").classList.toggle("hidden", isReserve);
+      document.getElementById("reserveTabView").classList.toggle("hidden", !isReserve);
+
+      const monthWrap = document.getElementById("monthSelect").closest(".select-wrap");
+      if (monthWrap) monthWrap.classList.toggle("hidden", isReserve);
+      const btnNewMonth = document.getElementById("btnNewMonth");
+      if (btnNewMonth) btnNewMonth.classList.toggle("hidden", isReserve);
+
+      document.querySelectorAll("#appMainTabs .app-tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === activeMainTab;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+    }
+
+    function reserveLocationLabel(loc) {
+      if (loc === "investido") return { text: "Investido", cls: "tag-investido" };
+      if (loc === "emprestado") return { text: "Emprestado", cls: "tag-emprestado" };
+      return { text: "Caixinha", cls: "tag-caixinha" };
+    }
+
+    function renderReserveTab() {
+      const entries = ensureReserveEntries();
+      const caixinha = entries.filter(e => (e.location || "caixinha") === "caixinha");
+      const investido = entries.filter(e => e.location === "investido");
+      const emprestado = entries.filter(e => e.location === "emprestado");
+
+      const sumArr = arr => arr.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+      const totalAll = sumArr(entries);
+      const totalCaixinha = sumArr(caixinha);
+      const totalInvestido = sumArr(investido);
+      const totalEmprestado = sumArr(emprestado);
+
+      document.getElementById("resKpiTotal").textContent = fmtBRL(totalAll);
+      document.getElementById("resKpiTotalCount").textContent = `${entries.length} ${entries.length === 1 ? "registro" : "registros"}`;
+      document.getElementById("resKpiCaixinha").textContent = fmtBRL(totalCaixinha);
+      document.getElementById("resKpiCaixinhaCount").textContent = `${caixinha.length}`;
+      document.getElementById("resKpiInvestido").textContent = fmtBRL(totalInvestido);
+      document.getElementById("resKpiInvestidoCount").textContent = `${investido.length}`;
+      document.getElementById("resKpiEmprestado").textContent = fmtBRL(totalEmprestado);
+      document.getElementById("resKpiEmprestadoCount").textContent = `${emprestado.length}`;
+
+      const filtered = reserveFilter === "all"
+        ? entries
+        : entries.filter(e => (e.location || "caixinha") === reserveFilter);
+
+      document.getElementById("reserveCountBadge").textContent = reserveFilter === "all"
+        ? `${entries.length}`
+        : `${filtered.length}/${entries.length}`;
+      document.getElementById("reserveTotalFooter").textContent = fmtBRL(totalAll);
+
+      const listEl = document.getElementById("reserveList");
+      if (!filtered.length) {
+        listEl.innerHTML = entries.length
+          ? `<div class="empty-state"><span>Nenhum registro encontrado neste filtro.</span></div>`
+          : `<div class="empty-state"><span>Nenhum valor guardado ainda. Clique em <strong>+ Adicionar valor</strong> para registrar onde está seu dinheiro.</span></div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(entry => {
+        const loc = entry.location || "caixinha";
+        const tag = reserveLocationLabel(loc);
+        const titleText = loc === "emprestado" && entry.person
+          ? `Emprestado para ${entry.person}`
+          : (entry.desc || tag.text);
+        const subDesc = (loc === "emprestado" && entry.person && entry.desc)
+          ? `<span class="tag tag-open">${escapeHtml(entry.desc)}</span>`
+          : "";
+
+        return `
+          <div class="item-row">
+            <div class="item-info">
+              <div class="item-desc">${escapeHtml(titleText)}</div>
+              <div class="item-meta">
+                <span class="tag ${tag.cls}">${tag.text}</span>
+                ${subDesc}
+              </div>
+            </div>
+            <div class="item-amount val-emerald">${fmtBRL(entry.amount)}</div>
+            <div class="row-actions">
+              <button type="button" class="icon-btn" title="Editar" onclick="openReserveModal('${entry.id}')">${ICONS.edit}</button>
+              <button type="button" class="icon-btn del" title="Excluir" onclick="confirmDeleteReserve('${entry.id}')">${ICONS.trash}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     // ITEM ACTIONS
@@ -4532,8 +4841,133 @@
       showToast(`Meta de investimento atualizada para ${val}%`);
     });
 
+    // RESERVE MODAL & ACTIONS
+    function syncReservePersonField() {
+      const loc = document.getElementById("reserveLocation").value;
+      const personField = document.getElementById("reservePersonField");
+      const personInput = document.getElementById("reservePerson");
+      const isLoan = loc === "emprestado";
+      personField.classList.toggle("hidden", !isLoan);
+      personInput.required = isLoan;
+      if (!isLoan) personInput.value = "";
+    }
+
+    function openReserveModal(id = null) {
+      const editEl = document.getElementById("editReserveId");
+      const amountEl = document.getElementById("reserveAmount");
+      const personEl = document.getElementById("reservePerson");
+      const descEl = document.getElementById("reserveDesc");
+      const titleEl = document.getElementById("reserveModalTitle");
+
+      if (id) {
+        const entry = ensureReserveEntries().find(x => x.id === id);
+        if (!entry) return;
+        editEl.value = entry.id;
+        titleEl.textContent = "Editar valor guardado";
+        amountEl.value = entry.amount !== null && entry.amount !== undefined
+          ? String(entry.amount).replace(".", ",")
+          : "";
+        setSegmentValue("reserveLocationSegment", "reserveLocation", entry.location || "caixinha");
+        personEl.value = entry.person || "";
+        descEl.value = entry.desc || "";
+      } else {
+        editEl.value = "";
+        titleEl.textContent = "Adicionar valor guardado";
+        amountEl.value = "";
+        setSegmentValue("reserveLocationSegment", "reserveLocation", "caixinha");
+        personEl.value = "";
+        descEl.value = "";
+      }
+      syncReservePersonField();
+      document.getElementById("reserveModal").classList.add("open");
+      setTimeout(() => amountEl.focus(), 60);
+    }
+
+    function confirmDeleteReserve(id) {
+      const entries = ensureReserveEntries();
+      const entry = entries.find(x => x.id === id);
+      if (!entry) return;
+      const label = entry.location === "emprestado" && entry.person
+        ? `Emprestado para ${entry.person} (${fmtBRL(entry.amount)})`
+        : `${entry.desc || reserveLocationLabel(entry.location).text} (${fmtBRL(entry.amount)})`;
+      openConfirmModal(
+        "Remover registro",
+        `Tem certeza que deseja remover "${label}"?`,
+        "Remover",
+        () => {
+          state.reserveEntries = ensureReserveEntries().filter(x => x.id !== id);
+          saveState();
+          renderReserveTab();
+          showToast("Registro removido");
+        }
+      );
+    }
+
+    document.getElementById("reserveLocationSegment").addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      setSegmentValue("reserveLocationSegment", "reserveLocation", btn.dataset.val);
+      syncReservePersonField();
+      if (btn.dataset.val === "emprestado") {
+        setTimeout(() => document.getElementById("reservePerson").focus(), 40);
+      }
+    });
+
+    document.getElementById("reserveForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("editReserveId").value;
+      const amount = parseBRL(document.getElementById("reserveAmount").value);
+      const location = document.getElementById("reserveLocation").value || "caixinha";
+      const person = document.getElementById("reservePerson").value.trim();
+      const desc = document.getElementById("reserveDesc").value.trim();
+
+      if (amount === null || amount <= 0) {
+        showToast("Informe um valor válido maior que zero.");
+        return;
+      }
+      if (location === "emprestado" && !person) {
+        showToast("Informe o nome da pessoa para quem foi emprestado.");
+        document.getElementById("reservePerson").focus();
+        return;
+      }
+
+      const entries = ensureReserveEntries();
+      if (id) {
+        const entry = entries.find(x => x.id === id);
+        if (entry) {
+          entry.amount = amount;
+          entry.location = location;
+          entry.person = location === "emprestado" ? person : "";
+          entry.desc = desc;
+        }
+        showToast("Valor atualizado");
+      } else {
+        entries.push({
+          id: uid(),
+          amount,
+          location,
+          person: location === "emprestado" ? person : "",
+          desc
+        });
+        showToast("Valor adicionado");
+      }
+
+      saveState();
+      closeModal("reserveModal");
+      renderReserveTab();
+    });
+
+    document.getElementById("reserveFilters").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      document.querySelectorAll("#reserveFilters .chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      reserveFilter = btn.dataset.rfilter;
+      renderReserveTab();
+    });
+
     // BACKDROP CLICK & ESC TO CLOSE MODALS
-    ["itemModal", "subitemModal", "monthModal", "noteModal", "investModal", "confirmModal"].forEach(id => {
+    ["itemModal", "subitemModal", "monthModal", "noteModal", "investModal", "confirmModal", "reserveModal"].forEach(id => {
       document.getElementById(id).addEventListener("click", (e) => {
         if (e.target.id === id) closeModal(id);
       });
@@ -4541,7 +4975,7 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        ["itemModal", "subitemModal", "monthModal", "noteModal", "investModal", "confirmModal"].forEach(closeModal);
+        ["itemModal", "subitemModal", "monthModal", "noteModal", "investModal", "confirmModal", "reserveModal"].forEach(closeModal);
         closeMoreMenu();
       }
     });
