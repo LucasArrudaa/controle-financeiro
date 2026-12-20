@@ -2606,7 +2606,7 @@
         <input type="hidden" id="reserveLocation" value="caixinha" />
 
         <div class="field">
-          <label for="reserveAmount">Valor que entrou (R$)</label>
+          <label for="reserveAmount" id="reserveAmountLabel">Valor que entrou (R$)</label>
           <input type="text" id="reserveAmount" placeholder="Ex.: 1.500,00" inputmode="decimal" required />
         </div>
 
@@ -4846,7 +4846,11 @@
       const loc = document.getElementById("reserveLocation").value;
       const personField = document.getElementById("reservePersonField");
       const personInput = document.getElementById("reservePerson");
+      const amountLabel = document.getElementById("reserveAmountLabel");
       const isLoan = loc === "emprestado";
+      if (amountLabel) {
+        amountLabel.textContent = isLoan ? "Valor emprestado (R$)" : "Valor que entrou (R$)";
+      }
       personField.classList.toggle("hidden", !isLoan);
       personInput.required = isLoan;
       if (!isLoan) personInput.value = "";
