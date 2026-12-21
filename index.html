@@ -1076,6 +1076,7 @@
     .tag-caixinha { background: var(--blue-soft); color: var(--blue); }
     .tag-investido { background: var(--emerald-soft); color: var(--emerald); }
     .tag-emprestado { background: var(--amber-soft); color: var(--amber); }
+    .tag-fixed { background: var(--violet-soft); color: var(--violet); }
 
     /* MAIN TABS (MENSAL vs GUARDADO & INVESTIDO) */
     .app-tabs {
@@ -2342,6 +2343,18 @@
           </div>
         </div>
 
+        <div class="field" id="fixedField">
+          <div class="installment-box">
+            <label class="installment-toggle" for="itemFixedToggle">
+              <span class="installment-toggle-left">
+                <svg class="ico ico-sm" style="color:var(--violet)" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+                <span>Conta fixa (repete todo mês com o mesmo valor)</span>
+              </span>
+              <input type="checkbox" id="itemFixedToggle" />
+            </label>
+          </div>
+        </div>
+
         <div class="field" id="installmentField">
           <div class="installment-box">
             <label class="installment-toggle" for="itemInstallmentToggle">
@@ -2484,7 +2497,7 @@
           <div id="newMonthPreview" style="padding:11px 14px; border-radius:var(--radius-sm); border:1px solid var(--border-strong); background:var(--surface-2); color:var(--text); font-weight:700; font-size:0.95rem;"></div>
         </div>
         <p class="confirm-msg" style="font-size:0.8rem">
-          Entradas e gastos essenciais do mês atual serão copiados sem valor para você preencher. Contas com parcelas ativas já vêm com o valor mantido; compras quitadas e não essenciais avulsos não são copiados.
+          Entradas e gastos essenciais do mês atual serão copiados sem valor para você preencher. Contas fixas e parcelas ativas já vêm com o valor mantido; compras quitadas e não essenciais avulsos não são copiados.
         </p>
         <div class="modal-footer">
           <button type="button" class="btn" onclick="closeModal('monthModal')">Cancelar</button>
@@ -3246,6 +3259,7 @@
         : "";
 
       const instTag = renderInstallmentTag(item);
+      const fixedTag = item.fixed ? `<span class="tag tag-fixed">Conta fixa</span>` : "";
       const subitems = Array.isArray(item.subitems) ? item.subitems : [];
       const cardCapable = isCardItem(item);
       const matchSubSearch = searchQuery && subitems.some(s => (s.desc || "").toLowerCase().includes(searchQuery));
@@ -3324,6 +3338,7 @@
               <div class="item-desc">${escapeHtml(item.desc)}</div>
               <div class="item-meta">
                 <span class="tag ${st.cls}">${st.text}</span>
+                ${fixedTag}
                 ${instTag}
                 ${subBtnHtml}
               </div>
@@ -3966,6 +3981,7 @@
       document.getElementById("editId").value = id || "";
       setSegmentValue("typeSegment", "itemType", type);
 
+      const fixedToggle = document.getElementById("itemFixedToggle");
       const instToggle = document.getElementById("itemInstallmentToggle");
       const instRem = document.getElementById("itemInstRemaining");
       const instTot = document.getElementById("itemInstTotal");
@@ -3983,6 +3999,7 @@
           ? String(item.amount).replace(".", ",")
           : "";
         renderStatusOptions(item.type, item.status || "pending");
+        fixedToggle.checked = Boolean(item.fixed);
 
         const hasInst = item.type !== "income" && item.installmentsRemaining !== null && item.installmentsRemaining !== undefined && item.installmentsRemaining !== "";
         instToggle.checked = hasInst;
@@ -4009,6 +4026,7 @@
         document.getElementById("itemDesc").value = "";
         document.getElementById("itemAmount").value = "";
         renderStatusOptions(type, type === "income" ? "paid" : "pending");
+        fixedToggle.checked = false;
         instToggle.checked = false;
         instRem.value = "";
         instTot.value = "";
@@ -4297,6 +4315,7 @@
       const amount = parseBRL(document.getElementById("itemAmount").value);
       let status = document.getElementById("itemStatus").value;
 
+      const isFixed = document.getElementById("itemFixedToggle").checked;
       const isExpense = type !== "income";
       const instActive = isExpense && document.getElementById("itemInstallmentToggle").checked;
       const rawRem = document.getElementById("itemInstRemaining").value.trim();
@@ -4338,6 +4357,7 @@
           existingItem.desc = desc;
           existingItem.amount = finalAmount;
           existingItem.status = status;
+          existingItem.fixed = isFixed;
           existingItem.autoSumSubitems = false;
           existingItem.installmentsRemaining = installmentsRemaining;
           existingItem.installmentsTotal = installmentsTotal;
@@ -4352,6 +4372,7 @@
           desc,
           amount: finalAmount,
           status,
+          fixed: isFixed,
           installmentsRemaining,
           installmentsTotal,
           purchaseTotal,
@@ -4667,11 +4688,12 @@
           if (i.type !== "income") {
             const hasInst = i.installmentsRemaining !== null && i.installmentsRemaining !== undefined && i.installmentsRemaining !== "";
             if (hasInst) return Number(i.installmentsRemaining) > 0;
-            return i.type === "essential";
+            return i.type === "essential" || Boolean(i.fixed);
           }
           return true;
         })
         .map(i => {
+          const isFixed = Boolean(i.fixed);
           const hasActiveInst =
             i.type !== "income" &&
             i.installmentsRemaining !== null &&
@@ -4691,7 +4713,7 @@
                   return {
                     ...s,
                     id: uid(),
-                    amount: subHasActiveInst ? s.amount : null,
+                    amount: (subHasActiveInst || isFixed) ? s.amount : null,
                     _decrementedOnPay: false
                   };
                 })
@@ -4706,10 +4728,12 @@
           delete nextItem._prevStatus;
 
           if (i.type === "income") {
-            nextItem.amount = null;
+            nextItem.amount = isFixed ? i.amount : null;
             nextItem.status = "pending";
-          } else if (hasActiveInst) {
-            nextItem.status = (i._prevStatus === "card" || i.status === "card") ? "card" : "pending";
+          } else if (isFixed || hasActiveInst) {
+            nextItem.status = i.amount === null
+              ? "open"
+              : ((i._prevStatus === "card" || i.status === "card") ? "card" : "pending");
           } else {
             nextItem.amount = null;
             nextItem.status = "open";
